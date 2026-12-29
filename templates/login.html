@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<main class="container login">
+<main class="login">
+  <span class="hero__floor" aria-hidden="true"></span>
+  <h1>{{ t.login_title }}</h1>
+  <div class="still-fridge" aria-hidden="true">
+    <span class="hero__glow"></span>
+    <div class="fridge__view"><img src="{{ url_for('static', path='img/fridge3d/poster.webp') }}" width="1200" height="880" alt="" decoding="async"></div>
+  </div>
   <div class="login__card">
-    <svg class="login__logo" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
-      <rect x="5" y="2" width="22" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="2"/>
-      <line x1="5" y1="12.5" x2="27" y2="12.5" stroke="currentColor" stroke-width="2"/>
-      <rect x="22.5" y="6" width="2.4" height="4" rx="1.2" fill="currentColor"/>
-      <rect x="22.5" y="16" width="2.4" height="6" rx="1.2" fill="currentColor"/>
-    </svg>
-    <h1>{{ t.login_title }}</h1>
 
     <section class="login__step" aria-labelledby="login-step1">
       <h2 class="login__step-title" id="login-step1"><span class="login__num">1</span>{{ t.login_step1 }}</h2>
@@ -37,5 +36,5 @@
     <a class="btn btn--link login__back" href="/?lang={{ lang }}">{{ t.login_back }}</a>
   </div>
 </main>
-<script src="{{ url_for('static', path='js/login.js') }}" defer></script>
+<script src="{{ asset('js/login.js') }}" defer></script>
 {% endblock %}

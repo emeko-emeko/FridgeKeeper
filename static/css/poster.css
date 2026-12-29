@@ -1,0 +1,277 @@
+/* Плакатный стиль, вариант A «Свет из холодильника». Общий для всех страниц с base.html.
+   Источник света на сцене один: лампа холодильника. Пятно на полу и тени приходят из рендера. */
+
+.poster {
+  --p-hero: #12392f;
+  --p-floor: #0d2c24;
+  --p-cream: #fff3dc;
+  /* бумага и поля: светлые в обеих темах */
+  --p-paper: #fff3dc; --p-field: #fff8ea;
+  --p-sun: #f2c53d;
+  --p-ink: #23190f;
+  --p-yellow: #f2c53d;
+  --p-terra: #b84b34;
+  --p-mint: #8ecfb0;
+  --p-orange: #f08a4b;
+  --btn: var(--p-hero); --btn-ink: var(--p-cream);
+  --pad: clamp(16px, 3vw, 56px);
+  /* узкий шрифт с кириллицей: длинное «испортится» остаётся огромным и на 320 px */
+  --font-poster: "Sofia Sans Extra Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+}
+:root[data-theme="dark"] .poster { --p-hero: #0b261f; --p-floor: #071a15; --p-cream: #f3e6cd; --p-sun: #e5b730; --p-yellow: #c99c22; --p-terra: #8f3524; --p-mint: #5fa585; --p-orange: #c96b32; --btn: var(--p-sun); --btn-ink: var(--p-ink); --bg: #0f1f1a; --surface: #18302a; --raised: #203d35; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .poster { --p-hero: #0b261f; --p-floor: #071a15; --p-cream: #f3e6cd; --p-sun: #e5b730; --p-yellow: #c99c22; --p-terra: #8f3524; --p-mint: #5fa585; --p-orange: #c96b32; --btn: var(--p-sun); --btn-ink: var(--p-ink); --bg: #0f1f1a; --surface: #18302a; --raised: #203d35; }
+}
+
+/* Шапка продолжает цвет первого экрана */
+.poster .progress__bar { background: var(--p-sun); }
+.poster .nav { background: var(--p-hero); color: var(--p-cream); }
+.poster .nav__inner { max-width: none; padding: 0 var(--pad); }
+.poster .nav :is(.logo, .nav__links a, .lang-switch) { color: var(--p-cream); }
+.poster .nav__links a::after { background: var(--p-sun); }
+.poster .nav .btn--primary, .poster .theme-toggle { background: transparent; color: var(--p-cream); border-color: color-mix(in srgb, var(--p-cream) 45%, transparent); }
+.poster .nav .btn--primary:hover, .poster .theme-toggle:hover { border-color: var(--p-cream); }
+.poster .theme-toggle .icon-moon { color: var(--p-cream) !important; }
+.poster :is(.nav, .hero) :focus-visible { outline-color: var(--p-sun); }
+
+.poster :is(.topbar, .nav__links a, .nav .lang-switch, .nav .btn) { font-size: 16px; }
+
+/* Первый экран */
+.hero {
+  --fs: min((100vw - 2 * var(--pad)) / 4.3, 13svh);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr;
+  column-gap: 12px;
+  min-height: calc(100svh - 136px);
+  padding: 20px var(--pad) 28px;
+  background: var(--p-hero); color: var(--p-cream);
+}
+.hero__floor { position: absolute; inset: auto 0 0; height: 19%; z-index: -2; background: var(--p-floor); }
+.hero__glow {
+  position: absolute; left: 50%; top: 62%; width: 280%; aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 120, 0.3), rgba(255, 205, 120, 0.1) 55%, transparent);
+  opacity: var(--lit, 1); pointer-events: none;
+}
+.hero__copy { grid-column: 1 / -1; position: relative; z-index: 1; }
+.hero .eyebrow { margin-bottom: 8px; font-size: 16px; color: var(--p-cream); }
+.hero .eyebrow::before { background: var(--p-sun); }
+.hero__title { max-width: 4.3em; font-family: var(--font-poster); font-weight: 900; font-size: var(--fs); line-height: 0.86; letter-spacing: -0.01em; }
+.hero .hl { font-weight: inherit; color: var(--p-sun); text-decoration: none; }
+.hero__info { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: end; justify-items: start; padding-top: 24px; }
+.hero__sub { max-width: 40ch; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.hero .hero__actions { margin: 0; justify-content: flex-start; gap: 4px 12px; }
+.poster .hero .btn--primary { background: var(--p-sun); color: var(--p-ink); padding: 0 14px; }
+.poster .hero .btn--primary:hover { background: var(--p-cream); }
+.hero .btn--link { padding: 0 4px; font-size: 16px; color: var(--p-cream); }
+
+/* Холодильник: рамка равна корпусу, кадр шире из-за распахнутой дверцы */
+.fridge {
+  position: relative; z-index: 2; align-self: end;
+  width: min(42vw, 22svh); aspect-ratio: 3 / 5; margin: 0 8px 44px 0;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.fridge:active { cursor: grabbing; }
+.fridge:focus-visible { outline: 3px solid var(--p-sun); outline-offset: 4px; }
+/* точка опоры масштаба: левый нижний угол корпуса */
+.fridge__view { position: absolute; width: 270%; left: -88%; top: -9%; transform-origin: 32.6% 92%; pointer-events: none; }
+.fridge__view :is(img, canvas) { display: block; width: 100%; height: auto; }
+.fridge__view canvas { position: absolute; inset: 0; }
+.fridge__view canvas[hidden] { display: none; }
+.fridge.is-live img { visibility: hidden; }
+
+/* Передний план: наклейка со сроком и помидоры */
+.hero__tag {
+  position: absolute; right: -10px; bottom: -44px;
+  display: grid; gap: 2px; padding: 8px 12px 12px;
+  background: var(--p-field); color: var(--p-ink); border-radius: 6px; rotate: -4deg;
+  box-shadow: 0 14px 24px -8px rgba(0, 0, 0, 0.55); pointer-events: none;
+}
+.hero__tag small { font-size: 16px; line-height: 1.2; }
+.hero__date { font-size: 16px; font-weight: 600; line-height: 1.2; color: #a43a26; font-variant-numeric: tabular-nums; }
+.hero__tag .meter { width: 100%; height: 4px; margin-top: 6px; background: rgba(43, 34, 30, 0.14); }
+.hero__front { display: none; }
+
+/* Невысокий телефон: кнопка сразу под слоганом, видна без прокрутки */
+@media (max-width: 899px) and (max-height: 739px) and (orientation: portrait) {
+  .hero .hero__actions { order: -1; }
+}
+
+/* Совсем узкий телефон: холодильник отдельной строкой, кнопка на месте */
+@media (max-width: 359px) {
+  .hero { grid-template-columns: 1fr; }
+  .fridge { justify-self: center; width: 180px; margin-top: 24px; }
+}
+
+/* Компьютер: слоган слева на всю высоту, холодильник у правого края */
+@media (min-width: 900px) {
+  .hero {
+    --fs: min(12.2vw, 25svh - 52px);
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    min-height: calc(100svh - 104px);
+  }
+  .hero__copy { grid-column: 1; }
+  .hero__info { grid-area: 2 / 1 / 3 / -1; display: flex; flex-wrap: wrap; align-items: end; align-content: end; gap: 16px 28px; width: min(900px, 100vw - 2 * var(--pad)); pointer-events: none; }
+  .hero__info > * { pointer-events: auto; }
+  .hero__sub { flex: 1 1 320px; font-size: 17px; }
+  /* у правого края: дверца доходит до поля страницы */
+  .fridge { --fh: min(100svh - 208px, 54vw); grid-area: 1 / 2 / -1 / 3; justify-self: end; width: auto; height: var(--fh); margin: 0 calc(var(--fh) * 0.072) 64px 0; }
+  .hero__tag { right: -8%; bottom: 10%; padding: 10px 16px 14px; }
+  .hero__date { font-size: 20px; }
+  .hero__front { display: block; position: absolute; z-index: 3; right: calc(var(--pad) + min(100svh - 152px, 54vw) * 0.3); bottom: 1%; width: 13vw; pointer-events: none; }
+}
+
+@media (min-width: 600px) { .poster .hero .btn--primary { padding: 0 20px; } }
+@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+  .fridge { margin-bottom: 12px; }
+  .hero__tag { bottom: -4px; }
+}
+/* Узкое окно: холодильник выше строки с кнопками, чтобы ссылка не ложилась на дверцу */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .fridge { --fh: min(100svh - 236px, 50vw); align-self: start; }
+}
+@media (max-width: 1399px) { .hero__front { display: none; } }
+
+/* Низкий экран: ноутбук 1366×650, телефон на боку. Слоган, текст с кнопкой, холодильник у края */
+@media (min-width: 560px) and (max-height: 720px) and (orientation: landscape) {
+  .hero {
+    --fs: min((100svh - 178px) / 3.5, 9.6vw);
+    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 1fr;
+    column-gap: 0;
+    min-height: calc(100svh - 104px);
+    padding-block: 14px 18px;
+  }
+  .hero__copy { grid-column: 1; align-self: center; z-index: 3; }  /* тень на полу не ложится на последнюю строку */
+  .fridge { --fh: min(100svh - 150px, 40vw); grid-area: 1 / 3; align-self: center; width: auto; height: var(--fh); margin: 0 calc(var(--fh) * 0.072) 0 0; }
+  .hero__info { grid-area: 1 / 2; display: grid; align-content: center; gap: 16px; width: auto; max-width: 460px; padding: 0 20px 0 clamp(24px, 5vw, 88px); }
+  .hero__sub { font-size: 16px; }
+  .hero__tag { right: -8%; bottom: 0; }
+  .hero__front { display: none; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero__tag { display: none; }
+  .hero .eyebrow { white-space: nowrap; }
+}
+@media (max-width: 779px) and (max-height: 480px) and (orientation: landscape) {
+  .fridge { --fh: 200px; }
+  .hero__info { padding: 0 12px 0 20px; }
+  .hero .hero__actions { order: -1; }
+  .poster .hero .btn--primary { padding: 0 14px; }
+  .hero .btn--primary .arrow { display: none; }
+}
+
+/* Общее для всех страниц */
+.poster .btn { font-size: 16px; }
+.poster .btn--primary { background: var(--btn); color: var(--btn-ink); }
+.poster .btn--primary:hover { background: color-mix(in srgb, var(--btn) 86%, var(--btn-ink)); }
+.poster .footer { border: 0; background: var(--p-floor); color: var(--p-cream); font-size: 16px; }
+.poster .footer .lang-switch { color: inherit; font-size: 16px; }
+.poster .footer :focus-visible { outline-color: var(--p-sun); }
+
+/* Разделы лендинга: свой сплошной цвет, встык */
+.poster .section { position: relative; padding: clamp(56px, 8vw, 128px) 0; color: var(--p-ink); }
+.poster :is(.section, .footer) .container { max-width: none; padding-inline: var(--pad); }
+.poster .section__title { max-width: none; font-family: var(--font-poster); font-weight: 900; font-size: min(14vw, 4rem + 4.6vw); line-height: 0.88; letter-spacing: -0.01em; color: inherit; text-wrap: balance; }
+.poster .section .eyebrow { font-size: 16px; color: inherit; }
+.poster .section .eyebrow::before { background: currentColor; }
+.poster .section .split { margin-top: clamp(32px, 5vw, 72px); }
+.poster .section :focus-visible { outline-color: currentColor; }
+.poster #problems { background: var(--p-yellow); }
+.poster #how { background: var(--p-terra); color: var(--p-cream); }
+.poster #steps { background: var(--p-mint); padding-bottom: 0; }
+.poster #steps .split { align-items: start; }
+.poster #steps .split > :first-child { padding-bottom: clamp(32px, 6vw, 96px); }
+.poster #faq { background: var(--p-orange); }
+.poster #faq .split { margin-top: 0; }
+
+/* Проблема */
+.poster .issues { margin: 0; gap: clamp(32px, 4vw, 56px); }
+.poster .issues li { grid-template-columns: auto 1fr; column-gap: clamp(16px, 3vw, 48px); padding-top: clamp(16px, 2vw, 28px); border-top: 3px solid var(--p-ink); }
+.poster .issues li::before { min-width: 1.02em; font-family: var(--font-poster); font-weight: 900; font-size: clamp(5.5rem, 12vw, 11rem); line-height: 0.8; color: inherit; }
+.poster .issues h3 { font-family: var(--font-poster); font-weight: 900; font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 0.95; color: inherit; }
+.poster .issues p { font-size: 18px; line-height: 1.45; color: inherit; }
+.poster .photo { position: relative; z-index: 1; margin: 0 calc(var(--pad) * -1) 0 0; }
+.poster .photo__frame { max-width: none; border-radius: 0; box-shadow: none; }
+.photo__front { position: absolute; z-index: 1; left: -7%; bottom: -9%; width: 44%; pointer-events: none; }
+
+/* Три шага: огромный номер, на него находит карточка */
+.poster .how__head { text-align: left; }
+.poster .how__head .section__title, .poster .how__head .section__lead { max-width: none; margin-inline: 0; color: inherit; }
+.poster .how__head .section__lead { max-width: 52ch; margin-top: 24px; line-height: 1.45; }
+.poster .how__head .hl--dither { margin-left: 0.1em; }
+.poster .how__head .hl--dither::before { background: var(--p-sun); }
+.poster .how { gap: 48px clamp(24px, 3vw, 48px); margin-top: clamp(40px, 5vw, 72px); }
+.poster .how__card, .poster .how__card:first-child { gap: 0; padding: 0; background: none; color: inherit; border-radius: 0; box-shadow: none; }
+.poster .how__num { order: -1; font-family: var(--font-poster); font-weight: 900; font-size: clamp(8rem, 14vw, 14rem); line-height: 0.74; letter-spacing: -0.02em; color: inherit; }
+.poster .how__demo { position: relative; margin: 0 0 24px; padding: 20px; background: var(--p-paper); color: var(--p-ink); border-radius: 12px; box-shadow: 0 24px 32px -20px rgba(0, 0, 0, 0.55); }
+.poster .how__card h3 { font-family: var(--font-poster); font-weight: 900; font-size: clamp(2.25rem, 3.4vw, 3.25rem); line-height: 0.95; }
+.poster .how__card p:not(.tg__msg) { margin-top: 12px; font-size: 17px; line-height: 1.45; color: inherit; }
+.poster .how__demo :is(small, em, .chip, .tg, .tg__msg, .prow) { font-size: 16px; }
+.poster .how__demo .prow { grid-template-columns: 5rem 1fr 4rem; }
+
+/* Как это работает */
+.poster .features__hint { margin: 0; font-size: 16px; color: inherit; }
+.poster .features { gap: 0; }
+.poster .feature { padding: 20px 52px 20px 0; background: none; color: inherit; border: 0; border-top: 3px solid var(--p-ink); border-radius: 0; }
+.poster .feature.is-active { box-shadow: none; }
+.poster .feature__title { font-family: var(--font-poster); font-weight: 900; font-size: clamp(2rem, 3vw, 3rem); line-height: 0.95; }
+.poster .feature__chev, .poster .feature:hover .feature__chev, .poster .feature.is-active .feature__chev { right: 8px; top: 24px; width: 24px; height: 24px; color: inherit; stroke-width: 2.5; }
+.poster .feature p { font-size: 17px; line-height: 1.45; color: inherit; }
+.poster .preview { margin-right: calc(var(--pad) * -1); min-height: clamp(440px, 46vw, 760px); padding: clamp(24px, 4vw, 64px); background: var(--p-hero); border: 0; border-radius: 0; box-shadow: none; }
+.poster .preview .shot { box-shadow: 0 32px 48px -20px rgba(0, 0, 0, 0.7); }
+.poster .preview .shot--phone { max-width: 300px; }
+.poster .chat { max-width: 480px; }
+.poster .chat, .poster .bubble { font-size: 16px; }
+.poster #steps .btn--primary { background: var(--p-ink); color: var(--p-paper); }
+
+/* Вопросы */
+.poster .faq { border-top: 3px solid var(--p-ink); }
+.poster .faq__item, .poster .faq__item[open] { border-bottom: 3px solid var(--p-ink); }
+.poster .faq__item summary { font-family: var(--font-poster); font-weight: 900; font-size: clamp(1.875rem, 3vw, 3rem); line-height: 1; }
+.poster .faq__item summary:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.poster .faq__item summary::after { width: 20px; height: 20px; background: linear-gradient(currentColor, currentColor) center / 20px 4px no-repeat, linear-gradient(currentColor, currentColor) center / 4px 20px no-repeat; }
+.poster .faq__item p { font-size: 18px; line-height: 1.5; color: inherit; }
+
+/* Финал: холодильник снова светит */
+.poster .section--final { isolation: isolate; overflow: hidden; background: var(--p-hero); color: var(--p-cream); padding-bottom: 40px; }
+.poster .final { display: grid; gap: 40px; align-items: center; padding-block: 0; text-align: left; background: none; border-radius: 0; color: inherit; }
+.poster .final .section__title { margin: 0; font-size: min(15vw, 4rem + 6vw); }
+.poster .final .hero__actions { justify-content: flex-start; margin-top: 32px; }
+.poster .final .btn--primary { height: 56px; background: var(--p-sun); color: var(--p-ink); font-size: 18px; }
+.poster .final .btn--primary:hover { background: var(--p-cream); }
+.poster .final .final__copy { position: relative; z-index: 3; }
+.still-fridge { position: relative; justify-self: center; width: min(52vw, 220px); aspect-ratio: 3 / 5; }
+@media (min-width: 900px) {
+  .poster .split--golden.split--start { grid-template-columns: 1fr 1fr; }
+  .poster .final { grid-template-columns: minmax(0, 1fr) auto; }
+  .still-fridge { justify-self: end; width: clamp(240px, 25vw, 420px); margin-right: 3vw; }
+}
+@media (max-width: 899px) {
+  .poster .photo { margin-inline: calc(var(--pad) * -1); }
+  .poster .photo__front { left: 4%; }
+  .poster .preview { margin-inline: calc(var(--pad) * -1); }
+}
+
+/* Вход: огромное слово, холодильник и карточка на переднем плане */
+.poster .login { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 20px; padding: 24px var(--pad) 48px; background: var(--p-hero); color: var(--p-cream); }
+.poster .login h1 { font-family: var(--font-poster); font-weight: 900; max-width: 2.1em; font-size: clamp(6rem, 17vw, 18rem); line-height: 0.8; letter-spacing: -0.02em; }
+.poster .login .still-fridge { display: none; }
+.poster .login__card { position: relative; z-index: 3; width: 100%; max-width: 480px; margin: 0; padding: 28px 24px; gap: 12px; border: 0; border-radius: 12px; color: var(--ink); box-shadow: 0 32px 48px -20px rgba(0, 0, 0, 0.6); }
+.poster .login__step { margin-top: 0; }
+.poster .login__step + .login__step { margin-top: 20px; }
+.poster .login__step-title { gap: 12px; justify-self: start; font-size: 18px; }
+.poster .login__num { width: auto; height: auto; border: 0; border-radius: 0; font-family: var(--font-poster); font-weight: 900; font-size: 64px; line-height: 0.8; color: inherit; }
+.poster .login__bot, .poster .login__submit { width: 100%; }
+.poster .login :is(.login__label, .login__msg, .login__note, .login__alt-label, .login__back, .btn) { font-size: 16px; }
+.poster .login__label { justify-self: start; }
+.poster .login :is(.login__note, .login__alt-label) { color: var(--ink-2); }
+.poster .login__input { font-size: 24px; }
+@media (min-width: 760px) {
+  .poster .login { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-rows: 1fr; align-items: center; min-height: calc(100svh - 68px); padding-block: 32px 48px; }
+  .poster .login h1 { grid-area: 1 / 1; align-self: start; }
+  .poster .login__card { grid-area: 1 / 2; }
+}
+/* Холодильник справа от слова, а не поверх него */
+@media (min-width: 1200px) {
+  .poster .login .still-fridge { display: block; grid-area: 1 / 1; align-self: end; justify-self: end; width: min(22vw, 44svh); margin-right: 4.5vw; }
+}

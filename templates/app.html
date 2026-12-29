@@ -5,6 +5,7 @@
 {% block content %}
 <main class="app">
   <div class="container app__inner">
+    <div class="band band--hero">
     <header class="app__head">
       <div class="app__head-text">
         <h1 class="app__title" id="summary">{{ t.app_title }}</h1>
@@ -19,8 +20,9 @@
     </header>
 
     <p id="notice" class="app__notice" role="status" aria-live="polite"></p>
+    </div>
 
-    <section id="gate" class="app-gate" aria-labelledby="gate-title" hidden>
+    <section id="gate" class="app-gate band band--orange" aria-labelledby="gate-title" hidden>
       <h2 id="gate-title" class="app-card__title">{{ t.app_gate_title }}</h2>
       <p class="app-gate__text">{{ t.app_gate_text }}</p>
       <div class="app-actions">
@@ -35,7 +37,7 @@
         <div id="stats-panel" class="app-stats__panel" hidden></div>
       </section>
 
-      <section class="app-card" aria-labelledby="add-title">
+      <section class="app-card band band--orange" aria-labelledby="add-title">
         <h2 id="add-title" class="app-card__title">{{ t.app_add_title }}</h2>
         <form id="add-form" class="app-form" autocomplete="off">
           <label class="app-field app-field--grow">
@@ -107,6 +109,6 @@
     </div>
   </div>
 </main>
-<link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
-<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<script src="{{ asset('js/app.js') }}" defer></script>
 {% endblock %}

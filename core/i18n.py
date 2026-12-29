@@ -114,6 +114,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "chat_cmd": "/add Молоко; 14.11.2026",
         "chat_added": "Добавлено: Молоко, срок: 14.11.2026. осталось 1 день",
         "chat_remind": "Срок годности «Молоко» истекает примерно через 24 ч.",
+        "fridge3d_label": "3D-модель открытого холодильника с продуктами. Поворот: стрелки влево и вправо",
         "photo_fridge_alt": "Открытый холодильник с полками, на которых стоят йогурты, сыр, яйца и контейнеры",
         "photo_table_alt": "Стол с миской помидоров, морковью, лимонами, авокадо и хлебом на доске",
 
@@ -374,6 +375,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "chat_cmd": "/add Milk; 14.11.2026",
         "chat_added": "Added: Milk, expires: 14.11.2026. 1 day left",
         "chat_remind": "The expiry of “Milk” is in about 24 h.",
+        "fridge3d_label": "3D model of an open fridge with food. Rotate with the left and right arrow keys",
         "photo_fridge_alt": "An open fridge with shelves of yogurts, cheese, eggs and containers",
         "photo_table_alt": "A table with a bowl of tomatoes, carrots, lemons, avocados and bread on a board",
 

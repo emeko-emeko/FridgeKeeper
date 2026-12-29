@@ -219,3 +219,14 @@ def _hero_pieces(lang: str) -> list[str]:
     t = TEXTS[lang]
     return [t["hero_title_pre"], t["hero_title_hl"], t["hero_title_post"]]
 
+
+def test_styles_and_scripts_have_content_fingerprint():
+    import re
+
+    # без отпечатка браузер показывает новую страницу со старыми стилями из кэша
+    for page in ("/", "/login"):
+        links = re.findall(r'/static/(?:css|js)/[^"]+', client.get(page).text)
+        assert links
+        for link in links:
+            assert re.search(r"\?v=[0-9a-f]{8}$", link), link
+            assert client.get(link).status_code == 200

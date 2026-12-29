@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block topbar %}
+<div class="topbar">
+  <span>{{ t.topbar_text }}</span>
+  <a class="topbar__link" href="{{ bot_url }}" target="_blank" rel="noopener">{{ t.topbar_cta }} &rarr;</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<main>
+
+  <!-- HERO: заголовок по центру, под ним настоящий интерфейс -->
+  <section class="hero">
+    <span class="hero__bands" aria-hidden="true"></span>
+    <div class="container">
+      <div class="hero__copy">
+        <p class="eyebrow">{{ t.hero_eyebrow }}</p>
+        <h1 class="hero__title">
+          {{ t.hero_title_pre }} <span class="hl hl--dither">{{ t.hero_title_hl }}</span>{{ "" if t.hero_title_post.startswith(",") else " " }}{{ t.hero_title_post }}
+        </h1>
+        <p class="hero__sub">{{ t.hero_sub }}</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--arrow" href="{{ app_url }}"><span>{{ t.cta_primary }}</span><svg class="arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--link" href="{{ bot_url }}" target="_blank" rel="noopener">{{ t.cta_secondary }}</a>
+        </div>
+      </div>
+
+      <!-- Окно приложения, телефон и наклейка со сроком -->
+      <div class="hero__stage">
+        <div class="window">
+          <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img class="window__img" src="{{ url_for('static', path='img/app-desktop-en.png' if lang == 'en' else 'img/app-desktop.png') }}" width="720" height="485" alt="{{ t.feature1_title }}" fetchpriority="high" decoding="async">
+        </div>
+        <img class="hero__phone" src="{{ url_for('static', path='img/app-mobile-en.png' if lang == 'en' else 'img/app-mobile.png') }}" width="351" height="745" alt="" decoding="async">
+        <div class="hero__tag" aria-hidden="true">
+          <small>{{ t.label_best_key }}</small>
+          <span class="hero__date">{{ t.label_best_val }}</span>
+          <i class="meter"><b style="--w:22%;--c:var(--accent)"></b></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОБЛЕМЫ: три пункта с номерами -->
+  <section class="section section--dark" id="problems">
+    <div class="container split split--start">
+      <div>
+        <p class="eyebrow eyebrow--soft reveal">{{ t.problems_eyebrow }}</p>
+        <h2 class="section__title reveal">{{ t.problems_title }}</h2>
+        <ol class="issues">
+          <li><h3>{{ t.problem1_title }}</h3><p>{{ t.problem1_text }}</p></li>
+          <li><h3>{{ t.problem2_title }}</h3><p>{{ t.problem2_text }}</p></li>
+          <li><h3>{{ t.problem3_title }}</h3><p>{{ t.problem3_text }}</p></li>
+        </ol>
+      </div>
+      <figure class="photo reveal">
+        <div class="photo__frame">
+          <img class="photo__img" src="{{ url_for('static', path='img/fridge.jpg') }}" width="1333" height="2000" alt="{{ t.photo_fridge_alt }}" loading="lazy" decoding="async">
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ТРИ ШАГА: терракотовый блок, карточки с живыми фрагментами -->
+  <section class="section section--terra" id="how">
+    <div class="container">
+      <div class="how__head reveal">
+        <p class="eyebrow">{{ t.stmt_eyebrow }}</p>
+        <h2 class="section__title">{{ t.stmt_title_pre }} <span class="hl hl--dither">{{ t.stmt_title_hl }}</span></h2>
+        <p class="section__lead">{{ t.stmt_lead }}</p>
+      </div>
+
+      <div class="how">
+        <article class="how__card reveal">
+          <div class="how__demo" aria-hidden="true">
+            <span class="chip">{{ t.frag_chip }}</span>
+            <div class="field"><small>{{ t.frag_name_lbl }}</small><b>{{ t.frag_name1 }}</b></div>
+            <div class="field"><small>{{ t.label_best_key }}</small><b>{{ t.label_best_val }}</b></div>
+          </div>
+          <span class="how__num">01</span>
+          <h3>{{ t.card1_title }}</h3>
+          <p>{{ t.card1_text }}</p>
+        </article>
+
+        <article class="how__card reveal">
+          <div class="how__demo" aria-hidden="true">
+            <div class="prow"><span>{{ t.frag_p1 }}</span><i class="meter"><b style="--w:12%;--c:var(--accent)"></b></i><em>{{ t.frag_p1_t }}</em></div>
+            <div class="prow"><span>{{ t.frag_p2 }}</span><i class="meter"><b style="--w:45%;--c:var(--orange)"></b></i><em>{{ t.frag_p2_t }}</em></div>
+            <div class="prow"><span>{{ t.frag_p3 }}</span><i class="meter"><b style="--w:80%;--c:var(--green)"></b></i><em>{{ t.frag_p3_t }}</em></div>
+          </div>
+          <span class="how__num">02</span>
+          <h3>{{ t.card2_title }}</h3>
+          <p>{{ t.card2_text }}</p>
+        </article>
+
+        <article class="how__card reveal">
+          <div class="how__demo" aria-hidden="true">
+            <div class="tg"><img class="tg__avatar" src="{{ url_for('static', path='img/bot-avatar.jpg') }}" width="24" height="24" alt="" decoding="async">FridgeKeeper</div>
+            <p class="tg__msg">{{ t.chat_remind }}</p>
+          </div>
+          <span class="how__num">03</span>
+          <h3>{{ t.card3_title }}</h3>
+          <p>{{ t.card3_text }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАК ЭТО РАБОТАЕТ: вкладки, справа настоящие скриншоты и чат бота -->
+  <section class="section section--tint" id="steps">
+    <div class="container split split--golden">
+      <div class="reveal">
+        <p class="eyebrow">{{ t.connected_eyebrow }}</p>
+        <h2 class="section__title">{{ t.connected_title }}</h2>
+        <p class="features__hint">{{ t.features_hint }}</p>
+        <ul class="features" role="tablist">
+          <li class="feature is-active" data-feature="1" tabindex="0" role="tab" aria-selected="true"><span class="feature__title">{{ t.feature1_title }}</span><svg class="feature__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><p>{{ t.feature1_text }}</p></li>
+          <li class="feature" data-feature="2" tabindex="0" role="tab" aria-selected="false"><span class="feature__title">{{ t.feature2_title }}</span><svg class="feature__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><p>{{ t.feature2_text }}</p></li>
+          <li class="feature" data-feature="3" tabindex="0" role="tab" aria-selected="false"><span class="feature__title">{{ t.feature3_title }}</span><svg class="feature__chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><p>{{ t.feature3_text }}</p></li>
+        </ul>
+        <div class="hero__actions hero__actions--start">
+          <a class="btn btn--primary btn--arrow" href="{{ bot_url }}" target="_blank" rel="noopener"><span>{{ t.app_bot }}</span><svg class="arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <div class="preview reveal" aria-live="polite">
+        <div class="preview__panel is-on" data-fp="1">
+          <picture>
+            <source media="(max-width: 599px)" srcset="{{ url_for('static', path='img/app-mobile-en.png' if lang == 'en' else 'img/app-mobile.png') }}">
+            <img class="shot" src="{{ url_for('static', path='img/app-desktop-en.png' if lang == 'en' else 'img/app-desktop.png') }}" width="720" height="485" alt="{{ t.feature1_title }}" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="preview__panel" data-fp="2">
+          <img class="shot shot--phone" src="{{ url_for('static', path='img/app-mobile-en.png' if lang == 'en' else 'img/app-mobile.png') }}" width="351" height="745" alt="{{ t.feature2_title }}" loading="lazy" decoding="async">
+        </div>
+        <div class="preview__panel" data-fp="3">
+          <div class="chat">
+            <div class="chat__head"><img class="chat__avatar" src="{{ url_for('static', path='img/bot-avatar.jpg') }}" width="28" height="28" alt="" decoding="async">FridgeKeeper</div>
+            <p class="bubble bubble--me">{{ t.chat_cmd }}</p>
+            <p class="bubble">{{ t.chat_added }}</p>
+            <p class="bubble">{{ t.chat_remind }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ: простой список -->
+  <section class="section" id="faq">
+    <div class="container split split--golden split--start">
+      <div class="reveal faq__head">
+        <p class="eyebrow">{{ t.faq_eyebrow }}</p>
+        <h2 class="section__title">{{ t.faq_title }}</h2>
+      </div>
+      <div class="faq">
+        <details class="faq__item reveal" open><summary>{{ t.faq1_q }}</summary><p>{{ t.faq1_a }}</p></details>
+        <details class="faq__item reveal"><summary>{{ t.faq2_q }}</summary><p>{{ t.faq2_a }}</p></details>
+        <details class="faq__item reveal"><summary>{{ t.faq3_q }}</summary><p>{{ t.faq3_a }}</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФИНАЛ -->
+  <section class="section section--final">
+    <div class="container">
+      <div class="final reveal">
+        <h2 class="section__title">{{ t.final_title }}</h2>
+        <div class="hero__actions">
+          <a class="btn btn--dark btn--arrow" href="{{ app_url }}"><span>{{ t.cta_primary }}</span><svg class="arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block footer_credit %}<span>{{ t.marquee_1 }} · {{ t.marquee_2 }}</span>{% endblock %}

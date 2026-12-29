@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from urllib.parse import urlencode
+from zlib import crc32
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +41,14 @@ app.include_router(auth_router)
 app.include_router(products_router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+def asset(path: str) -> str:
+    """Адрес файла с отпечатком содержимого: после правки браузер не возьмёт старый из кэша."""
+    return f"/static/{path}?v={crc32((BASE_DIR / 'static' / path).read_bytes()):08x}"
+
+
+templates.env.globals["asset"] = asset
 
 
 def resolve_lang(request: Request) -> tuple[str, bool]:

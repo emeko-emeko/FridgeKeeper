@@ -293,3 +293,76 @@
   .cab-day { font-size: 11px; }
   .cab-pair { height: 128px; }
 }
+
+/* Плакатный вид: полосы сплошного цвета во всю ширину, встык. Переменные --p-* в poster.css */
+.app { min-height: calc(100svh - 140px); padding: 0 0 var(--s6); }
+.app .app__inner { max-width: none; padding-inline: var(--pad); }
+.app :is(.app-groups, .app-used) { max-width: 1400px; }
+.band { box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); background: var(--band); padding-block: clamp(28px, 4vw, 56px); }
+.band--hero { --band: var(--p-hero); color: var(--p-cream); --ink: var(--p-cream); --ink-2: var(--p-cream); --accent: var(--p-sun); --surface: transparent; --line-strong: color-mix(in srgb, var(--p-cream) 45%, transparent); }
+.band--orange { --band: var(--p-orange); }
+/* На ярком цвете текст и поля одинаковы в обеих темах */
+.band--orange, .app-stat, .cab-total { color: var(--p-ink); --ink: var(--p-ink); --ink-2: var(--p-ink); --ink-3: var(--p-ink); --bg: var(--p-field); --surface: var(--p-field); --line: rgba(35, 25, 15, 0.3); --line-strong: rgba(35, 25, 15, 0.55); --accent: var(--p-ink); --btn: var(--p-ink); --btn-ink: var(--p-paper); color-scheme: light; }
+.band--orange :focus-visible, .app-stat:focus-visible { outline: 3px solid var(--p-ink); }
+
+.app :is(.app__title, .app-card__title, .app-group__title, .app-used__toggle, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
+.app .app__title { font-size: min(15vw, 4rem + 4vw); line-height: 0.88; overflow-wrap: anywhere; }
+.app .app-card__title { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.9; margin-bottom: 20px; }
+.app .app-group__title { align-items: baseline; font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; }
+.app .app-used__toggle { font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; height: auto; min-height: 44px; }
+.app .app-group__count { font-family: var(--font-poster); font-weight: 900; font-size: inherit; color: var(--ink-3); }
+.app :is(.app__notice, .app-hint, .app-field, .app-pill, .app-item__meta, .app-link, .app-stat__label, .btn, .cab-legend, .cab-total__pct) { font-size: 16px; }
+.app .app-hint { line-height: 1.45; }
+.app .app__sub { margin-top: 12px; font-size: 18px; }
+.app .app__head { margin: 0; align-items: flex-end; }
+.app .app__notice { margin: 12px 0 0; }
+.app .app__notice:empty { min-height: 0; margin: 0; }
+
+/* Счётчики: четыре цветные плитки от края до края */
+.app .app-stats { margin: 0 calc(var(--pad) * -1); }
+.app .app-stats__row { gap: 0; }
+.app .app-stat { padding: clamp(16px, 2vw, 28px) clamp(12px, 2vw, 28px); border: 0; border-radius: 0; background: var(--tile); }
+.app-stat--total { --tile: var(--p-paper); }
+.app-stat--soon { --tile: var(--p-yellow); }
+.app-stat--expired { --tile: var(--p-terra); }
+.app-stat--used { --tile: var(--p-mint); }
+.app .app-stat:first-child { padding-left: var(--pad); }
+.app .app-stat__num { font-size: clamp(5rem, 11vw, 10rem); line-height: 0.8; }
+.app .app-stat__label { margin-top: 8px; }
+.app .app-stat.is-open .app-stat__label, .app .app-stat:hover .app-stat__label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.app :is(.app-stat--expired, .cab-total--expired) { color: var(--p-paper); --ink: var(--p-paper); --ink-2: var(--p-paper); }
+.app :is(.app-stat--expired .app-stat__num, .cab-total--expired .cab-total__num) { color: inherit; }
+.app .app-stats__panel { margin: 0; padding: 20px var(--pad); border: 0; border-radius: 0; }
+
+.app :is(.app-card.band, .app-gate.band) { margin: 0; padding-inline: 0; border: 0; border-radius: 0; }
+.app .app-card.band { margin-bottom: clamp(32px, 5vw, 64px); }
+
+/* Плашка срока: цвет статуса целиком, срок написан словами */
+.app .app-item { padding-block: 16px; }
+.app .app-item__name { font-size: 18px; color: var(--ink); }
+.app .app-pill { height: 32px; border: 0; color: var(--p-ink); background: var(--raised); }
+.app .app-pill::before { content: none; }
+.app .app-pill--expired { background: var(--p-terra); color: var(--p-paper); }
+.app .app-pill--urgent { background: var(--p-orange); }
+.app .app-pill--soon { background: var(--p-yellow); }
+.app .app-pill--ok { background: var(--p-mint); }
+.app .app-pill:not(.app-pill--expired, .app-pill--urgent, .app-pill--soon, .app-pill--ok) { color: var(--ink); }
+
+/* Кабинет */
+.app .cab-totals { gap: 0; margin: 0 calc(var(--pad) * -1) clamp(32px, 5vw, 64px); }
+.app .cab-total { padding: clamp(20px, 3vw, 40px) var(--pad); border: 0; border-radius: 0; background: var(--p-mint); }
+.app .cab-total--expired { background: var(--p-terra); }
+.app .cab-total__num { font-size: clamp(8rem, 22vw, 19rem); line-height: 0.78; }
+.app .cab-total__label { margin-top: 16px !important; font-size: 18px; }
+/* скрытая таблица для диктора не должна удлинять страницу */
+.app .cab-chart { position: relative; overflow: hidden; padding: 0; background: none; border: 0; }
+.app .cab-pair { height: clamp(160px, 22vw, 320px); border-bottom: 3px solid var(--ink); }
+.app .cab-bar { max-width: 32px; }
+.app .cab-day { font-size: 16px; color: var(--ink-2); }
+
+@media (max-width: 560px) {
+  .app .app-stats__row { grid-template-columns: repeat(2, 1fr); }
+  .app .app-stat:nth-child(odd) { padding-left: var(--pad); }
+  .app .app-stat__num { font-size: 5.5rem; }
+  .app .cab-day { font-size: 13px; }
+}

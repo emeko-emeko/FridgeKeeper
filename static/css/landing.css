@@ -59,7 +59,6 @@
   --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 26px 50px -20px rgba(0, 0, 0, 0.75);
   color-scheme: dark;
 }
-:root[data-theme="dark"] .btn--primary { color: #2b221e; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -84,7 +83,6 @@
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 26px 50px -20px rgba(0, 0, 0, 0.75);
     color-scheme: dark;
   }
-  :root:not([data-theme="light"]) .btn--primary { color: #2b221e; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -171,7 +169,6 @@ button { font: inherit; }
 .btn--ghost:hover { border-color: var(--ink); }
 .btn--link { background: none; color: var(--ink-2); border-color: transparent; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .btn--link:hover { color: var(--ink); text-decoration-thickness: 2px; }
-.btn--dark { background: #fffaf1; color: #2b221e; }
 .btn--small { height: 40px; padding: 0 16px; font-size: 14px; }
 .btn--arrow .arrow { flex: none; display: block; transition: transform 160ms var(--ease); }
 .btn--arrow:hover .arrow { transform: translateX(3px); }
@@ -194,65 +191,16 @@ button { font: inherit; }
 }
 .section__lead { margin-top: var(--s2); font-size: 18px; color: var(--ink-2); max-width: 50ch; }
 
-/* HERO: заголовок по центру, под ним окно приложения */
-.hero { padding: var(--s5) 0 var(--s6); position: relative; }
-.hero__copy { text-align: center; max-width: 860px; margin: 0 auto; }
-.hero__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6.4vw, 4.75rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
 .hl { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 0.07em; text-underline-offset: 0.14em; }
 /* Ключевое слово: жёлтая полоса за текстом. Текст тёмный на жёлтом в обеих темах */
 .hl--dither { position: relative; display: inline-block; isolation: isolate; color: #2b221e; text-decoration: none; }
 .hl--dither::before { content: ""; position: absolute; z-index: -1; transform-origin: left center; transition: transform 500ms var(--ease) var(--mark-delay, 0ms); left: -0.12em; right: -0.12em; top: 0.1em; bottom: 0.02em; background: #f5d878; }
 .js .hl--dither:not(.is-marked)::before { transform: scaleX(0); }
-.hero .hl--dither { --mark-delay: 900ms; }
 .section--terra .hl.hl--dither { color: #2b221e; }
 @media (prefers-reduced-motion: reduce) { .hl--dither::before { transition: none; } }
 
-/* Горизонтальные узорные полосы на всю ширину у нижнего края первого экрана */
-.hero { overflow-x: clip; }
-.hero > .container { position: relative; z-index: 1; }
-.hero__bands { position: absolute; left: 0; right: 0; top: calc(100svh - 200px); height: 144px; background: url("/static/img/dither-bands.svg") 0 0 / 16px 144px repeat-x; image-rendering: pixelated; pointer-events: none; z-index: 0; }
-@media (max-width: 899px) { .hero__bands { display: none; } }
-
-.hero__sub { margin: var(--s3) auto 0; font-size: 18px; color: var(--ink-2); max-width: 52ch; }
 .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); }
 .hero__actions--start { justify-content: flex-start; }
-
-/* Сцена под заголовком: окно, телефон, наклейка */
-.hero__stage { position: relative; width: 100%; max-width: 780px; margin: var(--s5) auto 0; }
-.window { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-lift); }
-.window__bar { display: flex; gap: 8px; align-items: center; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--raised); }
-.window__bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
-.window__img { display: block; width: 100%; height: auto; }
-.hero__phone { position: absolute; right: -7%; bottom: -48px; width: 25%; height: auto; border-radius: 24px; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift); }
-
-/* Наклейка со сроком: фирменный мотив, перекрывает угол окна */
-.hero__tag {
-  position: absolute; left: -28px; bottom: -16px;
-  display: grid; gap: 2px; min-width: 168px;
-  padding: 12px 16px 16px;
-  background: #fffaf1; color: #2b221e;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(43, 34, 30, 0.12), 0 14px 28px -12px rgba(43, 34, 30, 0.45);
-  rotate: -3deg;
-  text-align: left;
-  pointer-events: none;
-}
-.hero__tag small { font-size: 12px; line-height: 1.2; color: #6a5b4f; }
-.hero__date { font-size: 18px; font-weight: 500; line-height: 1.2; color: #a94430; font-variant-numeric: tabular-nums; }
-.hero__tag .meter { width: 100%; height: 4px; margin-top: 8px; background: rgba(43, 34, 30, 0.12); }
-.hero__tag .meter b { transition: none; transform-origin: left center; }
-
-@media (max-width: 599px) {
-  .hero__stage { max-width: 260px; margin-top: var(--s4); }
-  .window { display: none; }
-  .hero__phone { position: static; width: 100%; right: auto; }
-  .hero__tag { left: -16px; bottom: 28px; min-width: 148px; padding: 8px 12px 12px; }
-}
 
 /* Верхняя полоса с новостью */
 .topbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px 12px; padding: 8px var(--s2); background: var(--night); color: #f2e9da; font-size: 14px; line-height: 1.4; text-align: center; }
@@ -362,7 +310,6 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Адаптив */
 @media (min-width: 900px) {
-  .hero { padding: var(--s6) 0 var(--s6); }
   .nav__links { display: flex; }
   .section__title { font-size: clamp(2.2rem, 3.4vw, 2.625rem); }
   .split { grid-template-columns: 1fr 1fr; gap: var(--s6); }
@@ -379,7 +326,6 @@ html.lenis, html.lenis body { height: auto; }
   .nav-open__full { display: none; }
   .nav-open__short { display: inline; }
   .nav .btn--small { padding: 0 12px; }
-  .hero { padding: var(--s5) 0 var(--s5); }
   .section { padding: var(--s5) 0; }
   .final { padding: var(--s4) var(--s3); }
 }
@@ -417,15 +363,9 @@ html.lenis, html.lenis body { height: auto; }
 .faq__item summary { padding: var(--s3) 0; }
 .faq__item p { padding: 0 0 var(--s3); }
 
-/* Терракотовый блок «три шага» с перфорацией по краям, как у отрывного ярлыка */
+/* Терракотовый блок «три шага» */
 :root { --terra: #a94430; }
 .section--terra { position: relative; background: var(--terra); color: #fffaf1; }
-.section--terra::before, .section--terra::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 8px; pointer-events: none;
-  background: radial-gradient(circle at 50% 0, transparent 5px, var(--terra) 5.5px) 0 0 / 16px 8px repeat-x;
-}
-.section--terra::before { top: -8px; }
-.section--terra::after { top: 100%; background: radial-gradient(circle at 50% 100%, transparent 5px, var(--terra) 5.5px) 0 0 / 16px 8px repeat-x; }
 .section--terra .eyebrow { color: rgba(255, 250, 241, 0.88); }
 .section--terra .eyebrow::before { background: #f2d26b; }
 .section--terra .section__title { color: #fffaf1; }
@@ -493,7 +433,5 @@ html.lenis, html.lenis body { height: auto; }
 .login .btn:disabled { opacity: 0.6; cursor: default; }
 .login__bot { min-height: 52px; padding: 0 28px; gap: 12px; }
 /* Старая кнопка входа через Telegram: вторичная. Класс tg-login остаётся ради теста и ссылок на неё. */
-.login .login__alt a.tg-login.btn.btn--primary { min-height: 40px; height: 40px; margin-top: 0; padding: 0 16px; gap: 8px; font-size: 14px; background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.login .login__alt a.tg-login.btn.btn--primary { min-height: 40px; height: 40px; margin-top: 0; padding: 0 16px; gap: 8px; font-size: 16px; background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
 .login .login__alt a.tg-login.btn.btn--primary:hover { background: var(--surface); border-color: var(--ink); }
-/* Телефон не выходит за край экрана на средних ширинах */
-@media (min-width: 600px) and (max-width: 899px) { .hero__phone { right: 0; } }

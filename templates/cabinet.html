@@ -5,6 +5,7 @@
 {% block content %}
 <main class="app cabinet">
   <div class="container app__inner">
+    <div class="band band--hero">
     <header class="app__head">
       <div class="app__head-text">
         <h1 class="app__title">{{ t.cabinet_title }}</h1>
@@ -15,6 +16,7 @@
     </header>
 
     <p id="notice" class="app__notice" role="status" aria-live="polite"></p>
+    </div>
 
     <div id="cab-main" hidden>
       <section class="cab-totals">
@@ -52,6 +54,6 @@
     </div>
   </div>
 </main>
-<link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
-<script src="{{ url_for('static', path='js/cabinet.js') }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<script src="{{ asset('js/cabinet.js') }}" defer></script>
 {% endblock %}
