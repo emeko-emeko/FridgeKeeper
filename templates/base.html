@@ -68,6 +68,7 @@
 
   {% block content %}{% endblock %}
 
+  {% block footer %}
   <footer class="footer">
     <div class="container footer__inner">
       <span>{{ t.footer_tagline }}</span>
@@ -75,5 +76,6 @@
       <a class="lang-switch" href="{{ request.url.include_query_params(lang=other_lang) }}" hreflang="{{ other_lang }}">{{ t.lang_switch }}</a>
     </div>
   </footer>
+  {% endblock %}
 </body>
 </html>

@@ -25,9 +25,9 @@
   var suggested = { name: "", expiry: null };
   var summary = $("summary"), DEFAULT_TITLE = summary.textContent;
   var summarySub = $("summary-sub"), firstName = null;
-  var statsRow = $("stats"), shelves = $("shelves"), filterEmpty = $("filter-empty");
+  var statsRow = $("stats"), shelves = $("shelves"), filterEmpty = $("filter-empty"), contents = $("contents");
   var card = $("card"), cardBody = $("card-body"), cardNotice = $("card-notice");
-  var usedBlock = $("used-block"), usedToggle = $("used-toggle"), usedList = $("used-list"), usedCount = $("used-count");
+  var usedBlock = $("used-block"), usedList = $("used-list"), usedCount = $("used-count");
   var filter = "total", data = null;
   var headAdd = $("head-add");
   headAdd.addEventListener("click", function () {
@@ -154,6 +154,24 @@
     return img;
   }
 
+  function pill(d) { return el("span", "app-pill app-pill--" + d.level, d.text); }
+
+  // Строка списка: нажатие открывает ту же карточку, что и на полке
+  function renderRow(p) {
+    var li = el("li");
+    var b = button(null, "app-row", function () { openCard(p); });
+    b.dataset.id = p.id;
+    b.appendChild(picture(p, "app-row__pic"));
+    var body = el("span", "app-row__main");
+    body.appendChild(el("span", "app-item__name", p.name));
+    if (p.expiry_date) body.appendChild(el("span", "app-item__meta", tr("until", { date: formatDate(p.expiry_date) })));
+    b.appendChild(body);
+    b.appendChild(pill(describe(p.expiry_date)));
+    li.appendChild(b);
+    return li;
+  }
+
+  // Содержимое карточки продукта
   function renderItem(p) {
     var d = describe(p.expiry_date);
     var li = el("li", "app-item");
@@ -163,7 +181,7 @@
     body.appendChild(el("p", "app-item__name", p.name));
     if (p.expiry_date) body.appendChild(el("p", "app-item__meta", tr("until", { date: formatDate(p.expiry_date) })));
     li.appendChild(body);
-    li.appendChild(el("span", "app-pill app-pill--" + d.level, d.text));
+    li.appendChild(pill(d));
 
     var buttons = el("div", "app-item__buttons");
     buttons.appendChild(button(tr("mark_used"), "app-link app-link--used", function (b) { setUsed(p, true, b); }));
@@ -287,25 +305,16 @@
   }
 
   var ORDER = ["expired", "urgent", "soon", "ok", "none"];
-  var NAMES = { expired: "g_expired", urgent: "g_today", soon: "g_soon", ok: "g_later", none: "g_none" };
   var FILTERS = { total: ORDER, soon: ["urgent", "soon"], expired: ["expired"], used: [] };
 
   function render() {
     var g = data.groups, shown = FILTERS[filter];
-    var openId = card.open ? card.dataset.id : null;
+    var openId = card.open ? card.dataset.id : null, top = contents.scrollTop;
     if (card.open) card.close();
 
     list.textContent = "";
     shown.forEach(function (k) {
-      if (!g[k].length) return;
-      var sec = el("section", "app-group");
-      var h = el("h3", "app-group__title", tr(NAMES[k]));
-      h.appendChild(el("span", "app-group__count", String(g[k].length)));
-      sec.appendChild(h);
-      var ul = el("ul", "app-list");
-      g[k].forEach(function (p) { ul.appendChild(renderItem(p)); });
-      sec.appendChild(ul);
-      list.appendChild(sec);
+      g[k].forEach(function (p) { list.appendChild(renderRow(p)); });
     });
     empty.hidden = data.all.length > 0;
     var visible = filter === "used" ? data.used.length : list.children.length;
@@ -324,15 +333,18 @@
     usedList.textContent = "";
     data.used.forEach(function (p) { usedList.appendChild(renderUsedItem(p)); });
     usedCount.textContent = String(data.used.length);
-    usedBlock.hidden = !data.used.length || (filter !== "total" && filter !== "used");
+    usedBlock.hidden = !data.used.length || filter !== "used";
 
     renderStats();
     renderShelves(shown);
     if (openId) {
-      var again = shelves.querySelector('[data-id="' + openId + '"]');
+      var again = byId(shelves, openId) || byId(list, openId);
       if (again) again.focus();
     }
+    contents.scrollTop = top;
   }
+
+  function byId(root, id) { return root.querySelector('[data-id="' + id + '"]'); }
 
   // Холодильник: полки по срочности, на каждой шесть мест. Свободную нижнюю полку занимает «Позже».
   var PLACES = 6;
@@ -356,7 +368,14 @@
       });
       if (extra) {
         var li = el("li", "food");
-        var more = button("+" + extra, "food__more", function () { applyFilter(row.all); $("contents").scrollIntoView(); });
+        var more = button("+" + extra, "food__more", function () {
+          // показать в списке первый продукт, которому не хватило места
+          applyFilter(row.all).then(function () {
+            var next = byId(list, row.items[PLACES - 1].id);
+            next.scrollIntoView({ block: "center" });
+            next.focus({ preventScroll: true });
+          });
+        });
         more.setAttribute("aria-label", tr("more", { n: extra }));
         li.appendChild(more);
         ul.appendChild(li);
@@ -380,7 +399,6 @@
     return li;
   }
 
-  // Карточка продукта: та же строка списка, только крупно
   function openCard(p) {
     cardBody.textContent = "";
     cardBody.appendChild(renderItem(p));
@@ -393,8 +411,8 @@
 
   function applyFilter(key) {
     filter = key;
-    if (key === "used") toggleUsed(true);
-    paint();
+    contents.scrollTop = 0;
+    return paint();
   }
 
   // Плитки с числами: они же фильтры списка и холодильника
@@ -413,12 +431,6 @@
       if (focused === d[0]) b.focus();
     });
   }
-
-  function toggleUsed(open) {
-    usedToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    usedList.hidden = !open;
-  }
-  usedToggle.addEventListener("click", function () { toggleUsed(usedList.hidden); });
 
   function summaryText(g, total) {
     var soon = g.urgent.length + g.soon.length;

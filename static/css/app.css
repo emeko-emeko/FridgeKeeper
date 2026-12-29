@@ -2,7 +2,7 @@
 
 .app { min-height: calc(100svh - 140px); }
 .app :is(.btn, .app__notice, .app-hint, .app-field, .cab-legend, .cab-total__pct) { font-size: 16px; }
-.app :is(.app__title, .app-card__title, .app-group__title, .app-group__count, .app-used__toggle, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
+.app :is(.app__title, .app-card__title, .app-group__count, .app-used__head, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
 .app__title { margin: 0; font-size: min(15vw, 4rem + 4vw); line-height: 0.88; overflow-wrap: anywhere; }
 .app__sub { margin: 12px 0 0; font-size: 18px; }
 .app__sub[hidden] { display: none; }
@@ -19,19 +19,21 @@
 .app-add, .app-gate, .app-stat, .cab-total { color: var(--p-ink); --ink: var(--p-ink); --ink-2: var(--p-ink); --ink-3: var(--p-ink); --bg: var(--p-field); --surface: var(--p-field); --line: rgba(35, 25, 15, 0.3); --line-strong: rgba(35, 25, 15, 0.55); --accent: var(--p-ink); --btn: var(--p-ink); --btn-ink: var(--p-paper); color-scheme: light; }
 
 /* ---------- /app: холодильник справа, всё остальное слева ---------- */
-body:has(.kitchen) .nav__brand span { display: inline; }
-.kitchen { --nav: 69px; display: grid; grid-template-columns: minmax(0, 1fr); }
-.kitchen__head .btn--link { padding-inline: 12px; }
+body:has(.app) .nav__brand span { display: inline; }
+/* Одна кухня на всю страницу: стена и пол общие, блоки слева лежат на них карточками */
+.kitchen { --nav: 69px; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--p-hero); }
 .kitchen__head {
   display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3);
-  padding: clamp(24px, 3.4vw, 48px) var(--pad);
-  background: var(--p-hero); color: var(--p-cream);
+  padding: 24px var(--pad); color: var(--p-cream);
   --ink: var(--p-cream); --ink-2: var(--p-cream); --surface: transparent; --line-strong: color-mix(in srgb, var(--p-cream) 45%, transparent); --btn: var(--p-sun); --btn-ink: var(--p-ink);
 }
+.kitchen__head .btn--link { padding-inline: 12px; }
 .kitchen :is(.kitchen__head, .kitchen__side) :focus-visible { outline: 3px solid var(--p-sun); outline-offset: 2px; }
-.kitchen__side { position: relative; isolation: isolate; overflow: hidden; padding: 0 16px 72px; background: var(--p-hero); }
-.kitchen__side::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 132px; background: var(--p-floor); }
-.kitchen__body { min-width: 0; }
+.kitchen__side { position: relative; isolation: isolate; overflow: hidden; padding: 0 16px 48px; }
+.kitchen__side::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 108px; background: var(--p-floor); }
+.kitchen__body { min-width: 0; padding: 0 var(--pad) 32px; background: var(--p-floor); }
+#main { display: grid; gap: 12px; }
+.kitchen :is(.app-stat, .app-add, .app-gate, .app-contents) { border-radius: var(--r-md); }
 
 /* Рамка равна корпусу, картинка шире из-за дверцы. Доли посчитаны из чисел scripts/render_app_fridge.py */
 .cooler { position: relative; width: 100%; max-width: 440px; margin-inline: auto; aspect-ratio: 2.44 / 4.33; }
@@ -62,51 +64,54 @@ body:has(.kitchen) .nav__brand span { display: inline; }
 .food__more:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Плитки с числами: фильтры списка и холодильника */
-.app-stats { display: grid; grid-template-columns: repeat(2, 1fr); }
-.app-stat { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 20px var(--pad) 24px; font: inherit; text-align: left; background: var(--tile); border: 0; cursor: pointer; }
+.app-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.app-stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 12px 16px; font: inherit; text-align: left; background: var(--tile); border: 0; cursor: pointer; }
 .app-stat--total { --tile: var(--p-paper); }
 .app-stat--soon { --tile: var(--p-yellow); }
 .app-stat--expired { --tile: var(--p-terra); }
 .app-stat--used { --tile: var(--p-mint); }
 .app :is(.app-stat--expired, .cab-total--expired) { color: var(--p-paper); --ink: var(--p-paper); --ink-2: var(--p-paper); }
-.app-stat__num { font-size: clamp(4rem, 6vw, 6.5rem); line-height: 0.8; font-variant-numeric: tabular-nums; }
+.app-stat__num { font-size: 2.75rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .app-stat__label { font-size: 16px; line-height: 1.25; }
 .app-stat:hover .app-stat__label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.app-stat[aria-pressed="true"] { box-shadow: inset 0 -8px currentColor; }
-.app-stat:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+.app-stat[aria-pressed="true"] { box-shadow: inset 0 0 0 4px currentColor; }
+.app-stat:focus-visible { outline: 3px solid currentColor; outline-offset: -10px; }
 
-.app-add, .app-gate { padding: clamp(28px, 4vw, 56px) var(--pad); background: var(--p-orange); }
+.app-add, .app-gate { padding: 20px; background: var(--p-orange); }
+.kitchen .app-card__title { margin-bottom: 16px; font-size: 2.5rem; }
 .app-gate[hidden], #main[hidden], .kitchen__head .btn[hidden] { display: none; }
 .app-gate__text { margin: 0; max-width: 52ch; line-height: 1.6; }
-.app-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
+.app-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.app-add__hints { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.app-add__hints .app-hint { margin: 0; line-height: 1.3; }
 .app-field { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
 .app-field--grow { flex: 1 1 200px; }
 .app-field input { width: 100%; min-width: 0; height: 48px; padding: 0 var(--s2); font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
-.app :is(.app-add, .app-gate, .app-item, .food-card) :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.app-photo { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s3); }
-.app-review { margin-top: var(--s3); padding-top: var(--s3); border-top: 3px solid var(--p-ink); }
-.app-review[hidden] { display: none; }
+.app :is(.app-add, .app-gate, .app-contents, .food-card) :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Пока проверяем распознанное, ручная форма уступает место */
+.app-review[hidden], .app-add:has(#review:not([hidden])) #add-form { display: none; }
 .app-review .app-form { margin-top: var(--s2); }
 /* На компьютере камеры у кнопки нет: обе открыли бы один и тот же выбор файла */
 @media (hover: hover) and (pointer: fine) { #photo-camera-btn { display: none; } }
 
 /* Список */
-.app-contents { padding: clamp(28px, 4vw, 56px) var(--pad) var(--s6); scroll-margin-top: 68px; }
-.app-groups { display: grid; gap: var(--s4); margin-top: var(--s4); }
-.app-group__title, .app-used__head { margin: 0; font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; }
-.app-group__title, .app-used__toggle { display: flex; align-items: baseline; gap: var(--s1); }
-.app-group__count { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.app-list { list-style: none; margin: var(--s1) 0 0; padding: 0; }
+.app-contents { padding: 12px 20px; color: var(--ink); background: var(--surface); }
+.app-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
 .app-list[hidden], .app-used[hidden], .app-empty[hidden] { display: none; }
-.app-item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 4px var(--s3); padding: 16px 0; border-top: 1px solid var(--line-strong); }
-.app-item__pic { grid-row: 1 / span 2; width: 72px; height: 80px; object-fit: contain; object-position: bottom; }
-.app-item__name { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-.app-item__meta { margin: 2px 0 0; font-size: 16px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.app-item__buttons { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.app-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; width: 100%; padding: 8px 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.app-row__pic { width: 44px; height: 44px; object-fit: contain; }
+.app-row .app-pill { padding: 0 8px; }
+.app-row:hover .app-item__name { text-decoration: underline; text-underline-offset: 4px; }
+.app-contents .app-row:focus-visible { outline-offset: -2px; }
+.app-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 8px 0; }
+.app-item__pic { width: 44px; height: 44px; object-fit: contain; }
+.app-item__name { display: block; margin: 0; font-size: 16px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.app-item__meta { display: block; margin: 0; font-size: 16px; line-height: 1.25; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.app-item__buttons { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
 .app-link { min-height: 44px; padding: 0; font: inherit; font-size: 16px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
 .app-link--used { font-weight: 500; }
 .app-link:hover { text-decoration-thickness: 2px; }
-.app-item__edit { grid-column: 2 / -1; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
+.app-item__edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
 .app-item__edit-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
 
 /* Плашка срока: цвет статуса целиком, срок написан словами */
@@ -120,20 +125,18 @@ body:has(.kitchen) .nav__brand span { display: inline; }
 .app-empty p { margin: 0; }
 .app-empty__title { font-weight: 500; color: var(--ink); }
 
-.app-used { margin-top: var(--s4); }
-.app-used__toggle { min-height: 44px; padding: 0; font-size: inherit; line-height: 1; color: var(--ink); background: none; border: 0; cursor: pointer; }
-.app-used__toggle::after { content: ""; align-self: center; width: 12px; height: 12px; margin-left: 8px; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; }
-.app-used__toggle[aria-expanded="true"]::after { rotate: -135deg; }
-.app-used__toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.app-used { margin-top: 12px; }
+.app-used__head { margin: 0; font-size: 1.75rem; line-height: 1; }
+.app-group__count { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* Карточка продукта из холодильника */
 .food-card { width: min(440px, 100% - 32px); max-height: calc(100svh - 32px); margin: auto; padding: 24px; color: var(--ink); background: var(--bg); border: 0; border-radius: 12px; box-shadow: 0 32px 48px -20px rgba(0, 0, 0, 0.6); }
 .food-card::backdrop { background: rgba(7, 26, 21, 0.7); }
-.food-card .app-list { margin: 0; }
-.food-card .app-item { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); padding: 0; border: 0; }
-.food-card .app-item__pic { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: calc(var(--w, 0) * 0.7px); max-width: 100%; height: auto; }
+.food-card .app-list { display: block; }
+.food-card .app-item { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); padding: 0; }
+.food-card .app-item__pic { grid-column: 1 / -1; justify-self: center; width: calc(var(--w, 0) * 0.7px); max-width: 100%; height: auto; }
 .food-card .app-item__name { font-size: 24px; }
-.food-card :is(.app-item__buttons, .app-item__edit) { grid-column: 1 / -1; grid-row: auto; }
+.food-card :is(.app-item__buttons, .app-item__edit) { grid-column: 1 / -1; }
 .food-card form { display: flex; justify-content: flex-end; margin-top: var(--s2); }
 .food-card form .btn { padding: 0; }
 
@@ -146,35 +149,44 @@ body:has(.kitchen) .nav__brand span { display: inline; }
   .kitchen .app__head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .kitchen__head .btn { padding-inline: 8px; }
   .cabinet :is(.app__head-actions, .app__head-actions .btn) { width: 100%; }
-  :is(.app-form, .app-actions, .app-photo) > .btn { flex: 1 1 100%; }
+  :is(.app-form, .app-actions) > .btn { flex: 1 1 100%; }
   .app-field { flex: 1 1 100%; }
-  /* срок под датой: рядом с ней на узком экране не помещается */
-  .app-item { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 16px; }
-  .app-item__pic { width: 64px; align-self: start; object-position: center; }
-  .app-item .app-pill { grid-column: 2; justify-self: start; }
-  .app-item__buttons { grid-column: 1 / -1; }
+  .app-contents { padding-inline: 16px; }
   .food-card .app-item { grid-template-columns: minmax(0, 1fr); }
-  .food-card :is(.app-item__main, .app-pill) { grid-column: 1; }
+  .food-card .app-pill { justify-self: start; }
 }
+/* Срок под датой: рядом с ней не помещается */
+@media (max-width: 379px) { .app-row { grid-template-columns: 44px minmax(0, 1fr); } .app-row .app-pill { grid-column: 2; justify-self: start; } }
 /* Пока бот не запущен, сначала просьба, холодильник под ней */
 @media (max-width: 999px) { .kitchen:has(#gate:not([hidden])) .kitchen__side { order: 1; padding-top: 32px; } }
-@media (min-width: 560px) and (max-width: 999px) {
-  .app-stats { grid-template-columns: repeat(4, 1fr); }
-  .app-stat { padding-inline: 20px; }
-}
+@media (min-width: 560px) { .app-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .kitchen__side { padding-bottom: 88px; } }
+/* Компьютер: вся страница в одном экране, длинный список прокручивается внутри своей карточки */
 @media (min-width: 1000px) {
-  .kitchen { grid-template-columns: minmax(0, 1fr) 46%; grid-template-rows: auto 1fr; }
-  .kitchen__side { grid-area: 1 / 2 / 3 / 3; align-self: start; position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); min-height: 560px; padding: 0; }
-  .kitchen__side::before { height: 15%; }
+  .kitchen { --side: 38vw; --gap: 12px; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - var(--nav)); min-height: 560px; overflow: clip; }
+  .kitchen::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 15%; background: var(--p-floor); }
+  /* тень холодильника уходит под карточки слева, а не обрывается линией */
+  .kitchen__side { grid-area: 1 / 2 / 3 / 3; padding: 0; overflow: visible; }
+  .kitchen__side::before { content: none; }
   /* высота экрана или ширина колонки, смотря что меньше; справа место для дверцы */
-  .cooler { width: min((100svh - var(--nav) - 84px) * 0.5635, 46vw * 0.68); min-width: 268px; max-width: none; margin: 28px 0 0 max(var(--pad), (46vw - min((100svh - var(--nav) - 84px) * 0.5635, 46vw * 0.68) * 1.38) / 2); }
-  .kitchen__head { display: grid; justify-content: start; }
-  .kitchen__head .app__title { font-size: clamp(4rem, 7vw, 8rem); }
+  .cooler { --cw: min((100svh - var(--nav) - 84px) * 0.5635, var(--side) * 0.7); width: var(--cw); min-width: 268px; max-width: none; margin: 28px 0 0 max(16px, (var(--side) - var(--cw) * 1.38) / 2); }
+  .kitchen__head { padding: 16px 0 var(--gap) var(--pad); gap: 8px 16px; }
+  .kitchen__head .app__title { font-size: clamp(2.75rem, 4vw, 4rem); }
+  /* то же число стоит на плитке «Скоро истекает» */
+  .kitchen__head .app__sub { display: none; }
+  .kitchen__head #head-add { display: none; }
+  .kitchen__body { position: relative; padding: 0 0 16px var(--pad); background: none; }
+  #main { display: flex; flex-direction: column; gap: var(--gap); height: 100%; }
+  .app-add { padding: 16px 20px; }
+  .app-add .app-field--grow { flex-basis: 140px; }
+  .app-add__hints { flex-basis: 200px; }
+  .app-contents { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  .app-contents:has(#empty:not([hidden])) { flex: none; }
+  /* заголовки остаются для чтения с экрана: назначение блоков видно по кнопке и плиткам */
+  :is(#add-title, #list-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1280px) {
-  .app-stats { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
-  .app-stat { padding-inline: 20px; }
-  .app-stat:first-child { padding-left: var(--pad); }
+  .kitchen { --side: 40vw; }
+  .app-add__hints { flex-basis: 100%; }
 }
 
 /* Модельки переезжают, новая опускается на полку, использованная уходит вверх */
