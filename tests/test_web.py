@@ -101,6 +101,9 @@ def test_app_page_renders_in_both_languages_after_login():
     assert TEXTS["ru"]["app_title"] in ru.text
     assert TEXTS["en"]["app_title"] in en.text
     assert "/static/js/app.js" in ru.text
+    # Шапка приложения короткая: без меню лендинга и полосы прокрутки
+    assert "nav__links" not in ru.text and "progress__bar" not in ru.text
+    assert "lang-switch" in ru.text and "theme-toggle" in ru.text
 
 
 def test_logout_clears_cookie():
