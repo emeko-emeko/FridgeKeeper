@@ -4,8 +4,6 @@
 .app :is(.btn, .app__notice, .app-hint, .app-field, .cab-legend, .cab-total__pct) { font-size: 16px; }
 .app :is(.app__title, .app-card__title, .app-group__count, .app-used__head, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
 .app__title { margin: 0; font-size: min(15vw, 4rem + 4vw); line-height: 0.88; overflow-wrap: anywhere; }
-.app__sub { margin: 12px 0 0; font-size: 18px; }
-.app__sub[hidden] { display: none; }
 .app__head-text { min-width: 0; }
 .app__head-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .app-card__title { margin: 0 0 20px; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.9; }
@@ -18,10 +16,10 @@
 /* На ярком цвете текст и поля одинаковы в обеих темах */
 .app-add, .app-gate, .app-stat, .cab-total { color: var(--p-ink); --ink: var(--p-ink); --ink-2: var(--p-ink); --ink-3: var(--p-ink); --bg: var(--p-field); --surface: var(--p-field); --line: rgba(35, 25, 15, 0.3); --line-strong: rgba(35, 25, 15, 0.55); --accent: var(--p-ink); --btn: var(--p-ink); --btn-ink: var(--p-paper); color-scheme: light; }
 
-/* ---------- /app: холодильник справа, всё остальное слева ---------- */
+/* ---------- /app: холодильник справа, плитки слева на любом экране ---------- */
 body:has(.app) .nav__brand span { display: inline; }
 /* Одна кухня на всю страницу: стена и пол общие, блоки слева лежат на них карточками */
-.kitchen { --nav: 69px; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--p-hero); }
+.kitchen { --nav: 69px; position: relative; isolation: isolate; display: grid; overflow: clip; background: var(--p-hero); }
 .kitchen__head {
   display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3);
   padding: 24px var(--pad); color: var(--p-cream);
@@ -29,10 +27,8 @@ body:has(.app) .nav__brand span { display: inline; }
 }
 .kitchen__head .btn--link { padding-inline: 12px; }
 .kitchen :is(.kitchen__head, .kitchen__side) :focus-visible { outline: 3px solid var(--p-sun); outline-offset: 2px; }
-.kitchen__side { position: relative; isolation: isolate; overflow: hidden; padding: 0 16px 48px; }
-.kitchen__side::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 108px; background: var(--p-floor); }
-.kitchen__body { min-width: 0; padding: 0 var(--pad) 32px; background: var(--p-floor); }
-#main { display: grid; gap: 12px; }
+.kitchen__side { position: relative; isolation: isolate; }
+.kitchen::before { content: ""; position: absolute; z-index: -1; background: var(--p-floor); }
 .kitchen :is(.app-stat, .app-add, .app-gate, .app-contents) { border-radius: var(--r-md); }
 
 /* Рамка равна корпусу, картинка шире из-за дверцы. Доли посчитаны из чисел scripts/render_app_fridge.py */
@@ -64,7 +60,7 @@ body:has(.app) .nav__brand span { display: inline; }
 .food__more:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* Плитки с числами: фильтры списка и холодильника */
-.app-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.app-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(140px, 40%)), 1fr)); gap: 8px; }
 .app-stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 12px 16px; font: inherit; text-align: left; background: var(--tile); border: 0; cursor: pointer; }
 .app-stat--total { --tile: var(--p-paper); }
 .app-stat--soon { --tile: var(--p-yellow); }
@@ -146,8 +142,14 @@ body:has(.app) .nav__brand span { display: inline; }
 .toast.is-error { background: #9c3522; }
 
 @media (max-width: 559px) {
-  .kitchen .app__head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .kitchen__head .btn { padding-inline: 8px; }
+  .app-stat { padding: 8px; }
+  .app-stat__num { font-size: 2.25rem; }
+  .shelf__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .food__tag { bottom: 0; line-height: 16px; }
+  /* полка высотой 40cqw: до 22 px занимает название, 16 px ценник, остальное продукту */
+  .shelf__name { z-index: 1; pointer-events: none; }
+  .food__pic { bottom: max(16px, 4.4cqw + var(--lift)); width: calc(var(--w, 0) * min(0.084cqw, (40cqw - 38px) / 238)); }
+  .food:nth-child(3) .food__name { left: auto; right: 0; translate: 0; }
   .cabinet :is(.app__head-actions, .app__head-actions .btn) { width: 100%; }
   :is(.app-form, .app-actions) > .btn { flex: 1 1 100%; }
   .app-field { flex: 1 1 100%; }
@@ -157,24 +159,41 @@ body:has(.app) .nav__brand span { display: inline; }
 }
 /* Срок под датой: рядом с ней не помещается */
 @media (max-width: 379px) { .app-row { grid-template-columns: 44px minmax(0, 1fr); } .app-row .app-pill { grid-column: 2; justify-self: start; } }
-/* Пока бот не запущен, сначала просьба, холодильник под ней */
-@media (max-width: 999px) { .kitchen:has(#gate:not([hidden])) .kitchen__side { order: 1; padding-top: 32px; } }
-@media (min-width: 560px) { .app-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .kitchen__side { padding-bottom: 88px; } }
+@media (min-width: 560px) and (max-width: 999px) { .app-stat__num { font-size: 5rem; } }
+/* Телефон и планшет: плитки и холодильник рядом, под ними список, форма и ссылки.
+   Обёртки растворены, все блоки стоят в одной сетке. */
+@media (max-width: 999px) {
+  /* на боку телефон низкий, поэтому ширина холодильника зависит и от высоты экрана */
+  .kitchen { --fridge: min(54vw, 100vw - 174px, 440px, max(300px, (100svh - var(--nav)) * 0.5635)); grid-template-columns: minmax(0, 1fr) var(--fridge); gap: 12px; padding: 16px var(--pad) 24px; }
+  /* пол начинается под холодильником: ряды сверху это приветствие, кнопки, плитки */
+  .kitchen::before { grid-row: 4 / auto; inset: -48px 0 0; }
+  .kitchen__head, .kitchen .app__head-actions, .kitchen__body, #main { display: contents; }
+  .kitchen :is(.app__head-text, .app-gate, .app-contents, .app-add) { grid-column: 1 / -1; position: relative; }
+  .kitchen .app__title { font-size: min(13vw, 4rem); }
+  .kitchen__head .btn { padding-inline: 8px; }
+  .app-stats { order: 1; position: relative; z-index: 1; }
+  .kitchen__side { order: 2; align-self: end; }
+  .app-contents { order: 3; }
+  .app-add { order: 4; }
+  .kitchen__head .btn--link { order: 5; }
+  /* пока бот не запущен, сначала просьба, холодильник под ней */
+  .app-gate { order: 1; }
+  .kitchen:has(#gate:not([hidden]))::before { grid-row-start: 5; }
+  .kitchen:has(#gate:not([hidden])) .kitchen__side { grid-column: 1 / -1; }
+}
 /* Компьютер: вся страница в одном экране, длинный список прокручивается внутри своей карточки */
 @media (min-width: 1000px) {
-  .kitchen { --side: 38vw; --gap: 12px; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - var(--nav)); min-height: 560px; overflow: clip; }
-  .kitchen::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 15%; background: var(--p-floor); }
+  .kitchen { --side: 38vw; --gap: 12px; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - var(--nav)); min-height: 560px; }
+  .kitchen::before { inset: auto 0 0; height: 15%; }
   /* тень холодильника уходит под карточки слева, а не обрывается линией */
-  .kitchen__side { grid-area: 1 / 2 / 3 / 3; padding: 0; overflow: visible; }
-  .kitchen__side::before { content: none; }
+  .kitchen__side { grid-area: 1 / 2 / 3 / 3; }
   /* высота экрана или ширина колонки, смотря что меньше; справа место для дверцы */
   .cooler { --cw: min((100svh - var(--nav) - 84px) * 0.5635, var(--side) * 0.7); width: var(--cw); min-width: 268px; max-width: none; margin: 28px 0 0 max(16px, (var(--side) - var(--cw) * 1.38) / 2); }
   .kitchen__head { padding: 16px 0 var(--gap) var(--pad); gap: 8px 16px; }
   .kitchen__head .app__title { font-size: clamp(2.75rem, 4vw, 4rem); }
-  /* то же число стоит на плитке «Скоро истекает» */
-  .kitchen__head .app__sub { display: none; }
   .kitchen__head #head-add { display: none; }
-  .kitchen__body { position: relative; padding: 0 0 16px var(--pad); background: none; }
+  .app-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kitchen__body { position: relative; min-width: 0; padding: 0 0 16px var(--pad); }
   #main { display: flex; flex-direction: column; gap: var(--gap); height: 100%; }
   .app-add { padding: 16px 20px; }
   .app-add .app-field--grow { flex-basis: 140px; }

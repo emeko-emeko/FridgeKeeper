@@ -24,7 +24,7 @@
   var photoButtons = [$("photo-camera-btn"), $("photo-file-btn")];
   var suggested = { name: "", expiry: null };
   var summary = $("summary"), DEFAULT_TITLE = summary.textContent;
-  var summarySub = $("summary-sub"), firstName = null;
+  var firstName = null;
   var statsRow = $("stats"), shelves = $("shelves"), filterEmpty = $("filter-empty"), contents = $("contents");
   var card = $("card"), cardBody = $("card-body"), cardNotice = $("card-notice");
   var usedBlock = $("used-block"), usedList = $("used-list"), usedCount = $("used-count");
@@ -320,15 +320,7 @@
     var visible = filter === "used" ? data.used.length : list.children.length;
     filterEmpty.hidden = !data.all.length || visible > 0;
 
-    var text = summaryText(g, data.active.length);
-    if (firstName) {
-      summary.textContent = tr("hello", { name: firstName });
-      summarySub.textContent = data.active.length ? text : "";
-      summarySub.hidden = !data.active.length;
-    } else {
-      summary.textContent = text;
-      summarySub.hidden = true;
-    }
+    summary.textContent = firstName ? tr("hello", { name: firstName }) : summaryText(g, data.active.length);
 
     usedList.textContent = "";
     data.used.forEach(function (p) { usedList.appendChild(renderUsedItem(p)); });
@@ -346,9 +338,12 @@
 
   function byId(root, id) { return root.querySelector('[data-id="' + id + '"]'); }
 
-  // Холодильник: полки по срочности, на каждой шесть мест. Свободную нижнюю полку занимает «Позже».
-  var PLACES = 6;
+  // Холодильник: полки по срочности, на каждой шесть мест, на узком телефоне три (та же ширина в app.css).
+  // Свободную нижнюю полку занимает «Позже».
+  var narrow = matchMedia("(max-width: 559px)");
+  narrow.addEventListener("change", function () { if (data) render(); });
   function renderShelves(shown) {
+    var PLACES = narrow.matches ? 3 : 6;
     var g = data.groups;
     var spill = !g.none.length;
     var rows = [
