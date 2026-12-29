@@ -1,263 +1,195 @@
-/* Веб-интерфейс /app. Переменные и кнопки берутся из landing.css. */
+/* Веб-интерфейс /app и /cabinet. Переменные и кнопки берутся из landing.css и poster.css. */
 
-.app { padding: var(--s5) 0 var(--s6); }
-.app__inner { max-width: 760px; }
-
-.app__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin-bottom: var(--s3);
-}
-.app__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(28px, 4vw, 40px);
-  line-height: 1.15;
-}
+.app { min-height: calc(100svh - 140px); }
+.app :is(.btn, .app__notice, .app-hint, .app-field, .cab-legend, .cab-total__pct) { font-size: 16px; }
+.app :is(.app__title, .app-card__title, .app-group__title, .app-group__count, .app-used__toggle, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
+.app__title { margin: 0; font-size: min(15vw, 4rem + 4vw); line-height: 0.88; overflow-wrap: anywhere; }
+.app__sub { margin: 12px 0 0; font-size: 18px; }
+.app__sub[hidden] { display: none; }
 .app__head-text { min-width: 0; }
 .app__head-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.app-card__title { margin: 0 0 20px; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.9; }
+.app-hint { margin: var(--s1) 0 0; color: var(--ink-2); line-height: 1.45; }
+.app-actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s3); }
+.app-warn { margin: var(--s2) 0 0; font-weight: 500; }
+.app-warn:is([hidden], :empty) { display: none; }
+.btn:disabled, .app-link:disabled { opacity: 0.5; cursor: default; }
 
-.app__notice {
-  min-height: 24px;
-  margin: 0 0 var(--s2);
-  color: var(--ink-2);
-  font-size: 14px;
+/* На ярком цвете текст и поля одинаковы в обеих темах */
+.app-add, .app-gate, .app-stat, .cab-total { color: var(--p-ink); --ink: var(--p-ink); --ink-2: var(--p-ink); --ink-3: var(--p-ink); --bg: var(--p-field); --surface: var(--p-field); --line: rgba(35, 25, 15, 0.3); --line-strong: rgba(35, 25, 15, 0.55); --accent: var(--p-ink); --btn: var(--p-ink); --btn-ink: var(--p-paper); color-scheme: light; }
+
+/* ---------- /app: холодильник слева, всё остальное справа ---------- */
+.kitchen { --nav: 68px; display: grid; grid-template-columns: minmax(0, 1fr); }
+.kitchen__head .btn--link { padding-inline: 12px; }
+.kitchen__head {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3);
+  padding: clamp(24px, 3.4vw, 48px) var(--pad);
+  background: var(--p-hero); color: var(--p-cream);
+  --ink: var(--p-cream); --ink-2: var(--p-cream); --surface: transparent; --line-strong: color-mix(in srgb, var(--p-cream) 45%, transparent); --btn: var(--p-sun); --btn-ink: var(--p-ink);
 }
-.app__notice.is-error { color: var(--accent); font-weight: 500; }
+.kitchen :is(.kitchen__head, .kitchen__side) :focus-visible { outline: 3px solid var(--p-sun); outline-offset: 2px; }
+.kitchen__side { position: relative; isolation: isolate; overflow: hidden; padding: 0 16px 72px; background: var(--p-hero); }
+.kitchen__side::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 132px; background: var(--p-floor); }
+.kitchen__body { min-width: 0; }
 
-.app-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  padding: var(--s3);
-  margin-bottom: var(--s4);
-}
-.app-card__title { margin: 0 0 var(--s2); font-family: var(--font-ui); font-size: 20px; line-height: 1.3; font-weight: 500; }
-.app-list-title { margin-bottom: var(--s2); }
+/* Рамка равна корпусу, картинка шире из-за дверцы. Доли посчитаны из чисел scripts/render_app_fridge.py */
+.cooler { position: relative; width: 100%; max-width: 440px; margin-inline: auto; aspect-ratio: 2.44 / 4.33; }
+.cooler::before { content: ""; position: absolute; z-index: -1; left: -6%; right: -30%; bottom: -3%; height: 9%; border-radius: 50%; background: rgba(0, 0, 0, 0.5); filter: blur(18px); }
+.cooler__img { position: absolute; width: 147.54%; max-width: none; height: auto; left: -3.28%; top: -3.46%; pointer-events: none; }
+.shelf { position: absolute; left: 4.92%; width: 90.16%; height: 20.32%; container-type: inline-size; color: var(--p-ink); }
+.shelf:nth-child(1) { top: 12.47%; --lift: 1cqw; }
+.shelf:nth-child(2) { top: 32.79%; --lift: 1.6cqw; }
+.shelf:nth-child(3) { top: 53.12%; --lift: 2.6cqw; }
+.shelf:nth-child(4) { top: 73.44%; --lift: 3.4cqw; }
+.shelf__name { position: absolute; left: 3cqw; top: 1.6cqw; margin: 0; font-family: var(--font-poster); font-weight: 900; font-size: max(17px, 5cqw); line-height: 1; }
+.shelf__row { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.food { min-width: 0; view-transition-class: food; transition: opacity 160ms var(--ease); }
+.food.is-dim { opacity: 0.22; }
+.food__btn, .food__more { position: relative; display: block; width: 100%; height: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.kitchen .food :focus-visible { outline: 3px solid var(--p-ink); outline-offset: -3px; }
+/* 480 px рендера = 1 единица, полка 2,2 единицы: в натуральную величину 0.0947, берём чуть мельче, чтобы между продуктами был воздух */
+.food__pic { position: absolute; left: 50%; bottom: calc(4.4cqw + var(--lift)); width: calc(var(--w, 0) * 0.084cqw); max-width: none; height: auto; translate: -50% 0; pointer-events: none; transition: translate 160ms var(--ease); }
+.food__btn:is(:hover, :focus-visible) .food__pic { translate: -50% -2px; }
+.food__tag { position: absolute; left: 50%; bottom: 0.8cqw; translate: -50% 0; padding: 0 1.4cqw; font-family: var(--font-poster); font-weight: 900; font-size: max(15px, 4.6cqw); line-height: 5.7cqw; white-space: nowrap; border-radius: 3px; }
+.food__name { position: absolute; z-index: 2; left: 50%; bottom: 100%; translate: -50% 0; width: max-content; max-width: 52cqw; padding: 4px 10px; font-size: 16px; line-height: 1.25; color: var(--p-paper); background: var(--p-ink); border-radius: 6px; opacity: 0; pointer-events: none; }
+.food:first-child .food__name { left: 0; translate: 0; }
+.food:nth-child(n + 5) .food__name { left: auto; right: 0; translate: 0; }
+.food:has(:hover, :focus-visible) { z-index: 1; }
+.food__btn:focus-visible .food__name { opacity: 1; }
+@media (hover: hover) { .food__btn:hover .food__name { opacity: 1; } }
+.food__more { display: grid; place-items: center; font-family: var(--font-poster); font-weight: 900; font-size: max(24px, 9cqw); }
+.food__more:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
+/* Плитки с числами: фильтры списка и холодильника */
+.app-stats { display: grid; grid-template-columns: repeat(2, 1fr); }
+.app-stat { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 20px var(--pad) 24px; font: inherit; text-align: left; background: var(--tile); border: 0; cursor: pointer; }
+.app-stat--total { --tile: var(--p-paper); }
+.app-stat--soon { --tile: var(--p-yellow); }
+.app-stat--expired { --tile: var(--p-terra); }
+.app-stat--used { --tile: var(--p-mint); }
+.app :is(.app-stat--expired, .cab-total--expired) { color: var(--p-paper); --ink: var(--p-paper); --ink-2: var(--p-paper); }
+.app-stat__num { font-size: clamp(4rem, 6vw, 6.5rem); line-height: 0.8; font-variant-numeric: tabular-nums; }
+.app-stat__label { font-size: 16px; line-height: 1.25; }
+.app-stat:hover .app-stat__label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.app-stat[aria-pressed="true"] { box-shadow: inset 0 -8px currentColor; }
+.app-stat:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+
+.app-add, .app-gate { padding: clamp(28px, 4vw, 56px) var(--pad); background: var(--p-orange); }
+.app-gate[hidden], #main[hidden], .kitchen__head .btn[hidden] { display: none; }
+.app-gate__text { margin: 0; max-width: 52ch; line-height: 1.6; }
 .app-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
-.app-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
-.app-field--grow { flex: 1 1 220px; }
-.app-field input {
-  height: 48px;
-  padding: 0 var(--s2);
-  font: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-}
-.app-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.app-field { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+.app-field--grow { flex: 1 1 200px; }
+.app-field input { width: 100%; min-width: 0; height: 48px; padding: 0 var(--s2); font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-sm); }
+.app :is(.app-add, .app-gate, .app-item, .food-card) :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.app-photo { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s3); }
+.app-review { margin-top: var(--s3); padding-top: var(--s3); border-top: 3px solid var(--p-ink); }
+.app-review[hidden] { display: none; }
+.app-review .app-form { margin-top: var(--s2); }
+/* На компьютере камеры у кнопки нет: обе открыли бы один и тот же выбор файла */
+@media (hover: hover) and (pointer: fine) { #photo-camera-btn { display: none; } }
 
-.app-hint { margin: var(--s1) 0 0; font-size: 13px; color: var(--ink-3); line-height: 20px; }
-.app-photo { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
-.app-photo .app-hint { margin-top: var(--s1); }
-.app-photo__row { display: flex; flex-wrap: wrap; gap: var(--s1); }
-
-/* Экран «сначала запустите бота» вместо формы и списка */
-.app-gate { padding: var(--s4) var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
-.app-gate[hidden], #main[hidden] { display: none; }
-#head-bot[hidden] { display: none; }
-.app-gate__text { margin: 0 0 var(--s3); max-width: 52ch; color: var(--ink-2); line-height: 1.6; }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.app-link:disabled { opacity: 0.5; cursor: default; }
-
-.app-review { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
-.app-review[hidden], .app-warn[hidden] { display: none; }
-.app-warn { margin: var(--s2) 0 0; color: var(--accent); font-weight: 500; }
-.app-actions { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
-
-.app-empty { margin: 0; padding: var(--s3); color: var(--ink-2); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-md); }
-
-.app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
-.app-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: var(--s2) var(--s3);
-}
-/* Статус: плашка с цветной точкой и текстом срока. */
-.app-pill {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s1);
-  height: 28px;
-  padding: 0 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.app-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
-.app-pill--expired::before { background: var(--accent); }
-.app-pill--urgent::before { background: var(--orange); }
-.app-pill--soon::before { background: var(--yellow); }
-.app-pill--ok::before { background: var(--green); }
-.app-item:has(.app-item__edit) .app-pill { display: none; }
-
-/* Просроченное приглушено, чтобы не спорить со срочным. */
-.app-item--expired .app-item__name { color: var(--ink-2); }
-.app-item--expired .app-pill { color: var(--ink-2); border-color: var(--line); }
-
-.app-groups { display: grid; gap: var(--s4); }
-.app-group__title {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  margin: 0 0 var(--s1);
-  font-family: var(--font-ui);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.app-group__count { font-size: 14px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.app-lead { margin: 0 0 var(--s3); }
-.app-empty[hidden] { display: none; }
-.app-empty__title { margin: 0; font-weight: 500; color: var(--ink); }
-.app-empty__text { margin: 4px 0 0; }
-
-.app-item__main { flex: 1 1 200px; min-width: 0; }
-.app-item__name { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
-.app-item__meta { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-
-.app-item__buttons { display: flex; gap: var(--s1); }
-.app-link {
-  height: 40px;
-  padding: 0 var(--s2);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.app-link { transition: border-color 160ms var(--ease), color 160ms var(--ease); }
-.app-link:hover { border-color: var(--ink); }
-.app-link--danger:hover { border-color: var(--accent); color: var(--accent); }
-.app-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.app-item__edit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s1); width: 100%; }
-.app-item__edit .app-field input { height: 48px; }
+/* Список */
+.app-contents { padding: clamp(28px, 4vw, 56px) var(--pad) var(--s6); scroll-margin-top: 68px; }
+.app-groups { display: grid; gap: var(--s4); margin-top: var(--s4); }
+.app-group__title, .app-used__head { margin: 0; font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; }
+.app-group__title, .app-used__toggle { display: flex; align-items: baseline; gap: var(--s1); }
+.app-group__count { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.app-list { list-style: none; margin: var(--s1) 0 0; padding: 0; }
+.app-list[hidden], .app-used[hidden], .app-empty[hidden] { display: none; }
+.app-item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 4px var(--s3); padding: 16px 0; border-top: 1px solid var(--line-strong); }
+.app-item__pic { grid-row: 1 / span 2; width: 72px; height: 80px; object-fit: contain; object-position: bottom; }
+.app-item__name { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.app-item__meta { margin: 2px 0 0; font-size: 16px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.app-item__buttons { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.app-link { min-height: 44px; padding: 0; font: inherit; font-size: 16px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.app-link--used { font-weight: 500; }
+.app-link:hover { text-decoration-thickness: 2px; }
+.app-item__edit { grid-column: 2 / -1; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2); }
 .app-item__edit-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
 
-/* Приветствие, карточки-счётчики, блок «Уже использовано» */
-.app__sub { margin: 4px 0 0; color: var(--ink-2); font-size: 16px; }
-.app__sub[hidden] { display: none; }
+/* Плашка срока: цвет статуса целиком, срок написан словами */
+.app-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; font-size: 16px; font-weight: 500; white-space: nowrap; border-radius: 6px; background: var(--raised); font-variant-numeric: tabular-nums; }
+.app-pill--expired { background: var(--p-terra); color: var(--p-paper); }
+.app-pill--urgent { background: var(--p-orange); color: var(--p-ink); }
+.app-pill--soon { background: var(--p-yellow); color: var(--p-ink); }
+.app-pill--ok { background: var(--p-mint); color: var(--p-ink); }
 
-.app-stats { margin-bottom: var(--s4); }
-.app-stats__row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); }
-.app-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  padding: var(--s2) var(--s3);
-  font: inherit;
-  text-align: left;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  cursor: pointer;
-  transition: border-color 160ms var(--ease);
-}
-.app-stat:hover { border-color: var(--line-strong); }
-.app-stat.is-open { border-color: var(--ink); }
-.app-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.app-stat__num { font-family: var(--font-display); font-size: 32px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.app-stat__label { font-size: 14px; color: var(--ink-2); line-height: 1.3; }
-.app-stat--expired .app-stat__num { color: var(--accent); }
-.app-stats__panel { margin-top: var(--s1); padding: var(--s2) var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
-.app-stats__panel[hidden] { display: none; }
-.app-stats__panel .app-hint { margin: 0; }
-.app-stats__names { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.app-stats__names li { overflow-wrap: anywhere; }
-
-.app-link--used { color: var(--ink); }
-.app-item--used .app-item__name { color: var(--ink-2); }
+.app-empty { margin: var(--s3) 0 0; color: var(--ink-2); font-size: 18px; line-height: 1.45; }
+.app-empty p { margin: 0; }
+.app-empty__title { font-weight: 500; color: var(--ink); }
 
 .app-used { margin-top: var(--s4); }
-.app-used[hidden], .app-used .app-list[hidden] { display: none; }
-.app-used__head { margin: 0 0 var(--s1); font-size: 16px; font-weight: 500; }
-.app-used__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s1);
-  height: 40px;
-  padding: 0;
-  font: inherit;
-  font-weight: 500;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.app-used__toggle::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  margin-left: 4px;
-}
-.app-used__toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
-/* Шеврон SVG заменяет уголок ::after у этой кнопки */
-.app-used__toggle::after { display: none; }
-.app-used__chev { flex: none; transition: transform 160ms var(--ease); }
-.app-used__toggle[aria-expanded="true"] .app-used__chev { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) {
-  .app-used__chev { transition: none; }
-}
-.app-used__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app-used__toggle { min-height: 44px; padding: 0; font-size: inherit; line-height: 1; color: var(--ink); background: none; border: 0; cursor: pointer; }
+.app-used__toggle::after { content: ""; align-self: center; width: 12px; height: 12px; margin-left: 8px; border: solid currentColor; border-width: 0 3px 3px 0; rotate: 45deg; }
+.app-used__toggle[aria-expanded="true"]::after { rotate: -135deg; }
+.app-used__toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-@media (max-width: 560px) {
-  .app-stats__row { grid-template-columns: repeat(2, 1fr); }
-  .app-stat { padding: var(--s2); }
-  .app-item__buttons { flex-wrap: wrap; }
-  .app-item__buttons .app-link--used { flex: 1 1 100%; }
+/* Карточка продукта из холодильника */
+.food-card { width: min(440px, 100% - 32px); max-height: calc(100svh - 32px); margin: auto; padding: 24px; color: var(--ink); background: var(--bg); border: 0; border-radius: 12px; box-shadow: 0 32px 48px -20px rgba(0, 0, 0, 0.6); }
+.food-card::backdrop { background: rgba(7, 26, 21, 0.7); }
+.food-card .app-list { margin: 0; }
+.food-card .app-item { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); padding: 0; border: 0; }
+.food-card .app-item__pic { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: calc(var(--w, 0) * 0.7px); max-width: 100%; height: auto; }
+.food-card .app-item__name { font-size: 24px; }
+.food-card :is(.app-item__buttons, .app-item__edit) { grid-column: 1 / -1; grid-row: auto; }
+.food-card form { display: flex; justify-content: flex-end; margin-top: var(--s2); }
+.food-card form .btn { padding: 0; }
+
+/* Сообщения: внизу экрана, видны из любого места страницы */
+.toast { position: fixed; z-index: 60; left: 50%; bottom: 20px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 20px; font-size: 16px; line-height: 1.4; color: var(--p-paper); background: var(--p-ink); border-radius: 12px; box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6); }
+.toast:empty { visibility: hidden; padding: 0; }
+.toast.is-error { background: #9c3522; }
+
+@media (max-width: 559px) {
+  .kitchen .app__head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .kitchen__head .btn { padding-inline: 8px; }
+  .cabinet :is(.app__head-actions, .app__head-actions .btn) { width: 100%; }
+  :is(.app-form, .app-actions, .app-photo) > .btn { flex: 1 1 100%; }
+  .app-field { flex: 1 1 100%; }
+  /* срок под датой: рядом с ней на узком экране не помещается */
+  .app-item { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 16px; }
+  .app-item__pic { width: 64px; align-self: start; object-position: center; }
+  .app-item .app-pill { grid-column: 2; justify-self: start; }
+  .app-item__buttons { grid-column: 1 / -1; }
+  .food-card .app-item { grid-template-columns: minmax(0, 1fr); }
+  .food-card :is(.app-item__main, .app-pill) { grid-column: 1; }
+}
+/* Пока бот не запущен, сначала просьба, холодильник под ней */
+@media (max-width: 999px) { .kitchen:has(#gate:not([hidden])) .kitchen__side { order: 1; padding-top: 32px; } }
+@media (min-width: 560px) and (max-width: 999px) {
+  .app-stats { grid-template-columns: repeat(4, 1fr); }
+  .app-stat { padding-inline: 20px; }
+}
+@media (min-width: 1000px) {
+  .kitchen { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .kitchen__side { grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); min-height: 560px; padding: 0; }
+  .kitchen__side::before { height: 15%; }
+  /* высота экрана или ширина колонки, смотря что меньше; справа место для дверцы */
+  .cooler { width: min((100svh - var(--nav) - 84px) * 0.5635, 46vw * 0.68); min-width: 268px; max-width: none; margin: 28px 0 0 max(var(--pad), (46vw - min((100svh - var(--nav) - 84px) * 0.5635, 46vw * 0.68) * 1.38) / 2); }
+  .kitchen__head { display: grid; justify-content: start; }
+  .kitchen__head .app__title { font-size: clamp(4rem, 7vw, 8rem); }
+}
+@media (min-width: 1280px) {
+  .app-stats { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+  .app-stat { padding-inline: 20px; }
+  .app-stat:first-child { padding-left: var(--pad); }
 }
 
-@media (max-width: 560px) {
-  .app { padding-top: var(--s4); }
-  .app__head-actions { width: 100%; }
-  .app__head-actions .btn { flex: 1; }
-  .app-empty .btn { width: 100%; }
-  .app-card { padding: var(--s2); }
-  .app-gate { padding: var(--s3) var(--s2); }
-  .app-form .btn, .app-actions .btn { width: 100%; }
-  .app-photo__row .btn { flex: 1 1 100%; }
-  .app-item__edit-actions { width: 100%; }
-  .app-item__edit-actions .btn { flex: 1; }
-  .app-field, .app-item__edit .app-field { flex: 1 1 100%; width: 100%; }
-  .app-field input { width: 100%; min-width: 0; }
-  .app-item { padding: var(--s2); }
-  .app-item__buttons { width: 100%; }
-  .app-item__buttons .app-link { flex: 1; }
-}
+/* Модельки переезжают, новая опускается на полку, использованная уходит вверх */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-group(.food) { animation-duration: 360ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+::view-transition-new(.food):only-child { animation: food-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+::view-transition-old(.food):only-child { animation: food-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) reverse both; }
+@keyframes food-in { from { opacity: 0; translate: 0 -32px; } }
+@media (prefers-reduced-motion: reduce) { .food, .food__pic { transition: none; } }
 
 /* /cabinet: числа и график за 14 дней */
 .cab-totals { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); margin-bottom: var(--s4); }
 .cab-total { padding: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
 .cab-total p { margin: 0; }
 .cab-total__num { font-family: var(--font-display); font-size: 48px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.cab-total--expired .cab-total__num { color: var(--accent); }
 .cab-total__label { margin-top: 4px !important; font-weight: 500; }
 .cab-total__pct { margin-top: 4px !important; font-size: 14px; color: var(--ink-2); }
 
@@ -294,61 +226,17 @@
   .cab-pair { height: 128px; }
 }
 
-/* Плакатный вид: полосы сплошного цвета во всю ширину, встык. Переменные --p-* в poster.css */
-.app { min-height: calc(100svh - 140px); padding: 0 0 var(--s6); }
+/* Кабинет: полосы сплошного цвета во всю ширину, встык */
+.cabinet { padding-bottom: var(--s6); }
+.cab-chart { margin-bottom: var(--s4); }
+.cab-chart .app-hint { color: var(--ink-3); }
 .app .app__inner { max-width: none; padding-inline: var(--pad); }
-.app :is(.app-groups, .app-used) { max-width: 1400px; }
 .band { box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); background: var(--band); padding-block: clamp(28px, 4vw, 56px); }
 .band--hero { --band: var(--p-hero); color: var(--p-cream); --ink: var(--p-cream); --ink-2: var(--p-cream); --accent: var(--p-sun); --surface: transparent; --line-strong: color-mix(in srgb, var(--p-cream) 45%, transparent); }
-.band--orange { --band: var(--p-orange); }
-/* На ярком цвете текст и поля одинаковы в обеих темах */
-.band--orange, .app-stat, .cab-total { color: var(--p-ink); --ink: var(--p-ink); --ink-2: var(--p-ink); --ink-3: var(--p-ink); --bg: var(--p-field); --surface: var(--p-field); --line: rgba(35, 25, 15, 0.3); --line-strong: rgba(35, 25, 15, 0.55); --accent: var(--p-ink); --btn: var(--p-ink); --btn-ink: var(--p-paper); color-scheme: light; }
-.band--orange :focus-visible, .app-stat:focus-visible { outline: 3px solid var(--p-ink); }
-
-.app :is(.app__title, .app-card__title, .app-group__title, .app-used__toggle, .app-stat__num, .cab-total__num) { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
-.app .app__title { font-size: min(15vw, 4rem + 4vw); line-height: 0.88; overflow-wrap: anywhere; }
-.app .app-card__title { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.9; margin-bottom: 20px; }
-.app .app-group__title { align-items: baseline; font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; }
-.app .app-used__toggle { font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1; height: auto; min-height: 44px; }
-.app .app-group__count { font-family: var(--font-poster); font-weight: 900; font-size: inherit; color: var(--ink-3); }
-.app :is(.app__notice, .app-hint, .app-field, .app-pill, .app-item__meta, .app-link, .app-stat__label, .btn, .cab-legend, .cab-total__pct) { font-size: 16px; }
-.app .app-hint { line-height: 1.45; }
-.app .app__sub { margin-top: 12px; font-size: 18px; }
-.app .app__head { margin: 0; align-items: flex-end; }
-.app .app__notice { margin: 12px 0 0; }
-.app .app__notice:empty { min-height: 0; margin: 0; }
-
-/* Счётчики: четыре цветные плитки от края до края */
-.app .app-stats { margin: 0 calc(var(--pad) * -1); }
-.app .app-stats__row { gap: 0; }
-.app .app-stat { padding: clamp(16px, 2vw, 28px) clamp(12px, 2vw, 28px); border: 0; border-radius: 0; background: var(--tile); }
-.app-stat--total { --tile: var(--p-paper); }
-.app-stat--soon { --tile: var(--p-yellow); }
-.app-stat--expired { --tile: var(--p-terra); }
-.app-stat--used { --tile: var(--p-mint); }
-.app .app-stat:first-child { padding-left: var(--pad); }
-.app .app-stat__num { font-size: clamp(5rem, 11vw, 10rem); line-height: 0.8; }
-.app .app-stat__label { margin-top: 8px; }
-.app .app-stat.is-open .app-stat__label, .app .app-stat:hover .app-stat__label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.app :is(.app-stat--expired, .cab-total--expired) { color: var(--p-paper); --ink: var(--p-paper); --ink-2: var(--p-paper); }
-.app :is(.app-stat--expired .app-stat__num, .cab-total--expired .cab-total__num) { color: inherit; }
-.app .app-stats__panel { margin: 0; padding: 20px var(--pad); border: 0; border-radius: 0; }
-
-.app :is(.app-card.band, .app-gate.band) { margin: 0; padding-inline: 0; border: 0; border-radius: 0; }
-.app .app-card.band { margin-bottom: clamp(32px, 5vw, 64px); }
-
-/* Плашка срока: цвет статуса целиком, срок написан словами */
-.app .app-item { padding-block: 16px; }
-.app .app-item__name { font-size: 18px; color: var(--ink); }
-.app .app-pill { height: 32px; border: 0; color: var(--p-ink); background: var(--raised); }
-.app .app-pill::before { content: none; }
-.app .app-pill--expired { background: var(--p-terra); color: var(--p-paper); }
-.app .app-pill--urgent { background: var(--p-orange); }
-.app .app-pill--soon { background: var(--p-yellow); }
-.app .app-pill--ok { background: var(--p-mint); }
-.app .app-pill:not(.app-pill--expired, .app-pill--urgent, .app-pill--soon, .app-pill--ok) { color: var(--ink); }
-
-/* Кабинет */
+.app__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
+.app__notice { min-height: 24px; margin: 12px 0 0; }
+.app__notice:empty { min-height: 0; margin: 0; }
+.app__notice.is-error { color: var(--accent); font-weight: 500; }
 .app .cab-totals { gap: 0; margin: 0 calc(var(--pad) * -1) clamp(32px, 5vw, 64px); }
 .app .cab-total { padding: clamp(20px, 3vw, 40px) var(--pad); border: 0; border-radius: 0; background: var(--p-mint); }
 .app .cab-total--expired { background: var(--p-terra); }
@@ -361,8 +249,5 @@
 .app .cab-day { font-size: 16px; color: var(--ink-2); }
 
 @media (max-width: 560px) {
-  .app .app-stats__row { grid-template-columns: repeat(2, 1fr); }
-  .app .app-stat:nth-child(odd) { padding-left: var(--pad); }
-  .app .app-stat__num { font-size: 5.5rem; }
   .app .cab-day { font-size: 13px; }
 }

@@ -15,6 +15,7 @@ from core.database import SessionFactory
 from core.label_service import analyze_label
 from core.notifications import TZ
 from core.ocr import OcrError
+from core.product_models import find_product_model
 from core.products import list_user_products
 from models import Product
 
@@ -102,6 +103,7 @@ async def list_products(
             "name": p.name,
             "expiry_date": p.expiry_date.isoformat() if p.expiry_date else None,
             "used_at": _used_at_json(p),
+            "model": find_product_model(p.name),
         }
         for p in products
     ]

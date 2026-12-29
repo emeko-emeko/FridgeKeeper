@@ -1,11 +1,12 @@
-/* Веб-интерфейс /app: список продуктов, добавление, правка, удаление, распознавание фото.
+/* Веб-интерфейс /app: холодильник с модельками, список продуктов, добавление, правка, удаление, фото.
    Вход по cookie fk_session, запросы идут на тот же домен. Названия вставляются через
    textContent, поэтому введённый текст не выполняется как HTML. */
 (function () {
   "use strict";
 
-  var T = {};
+  var T = {}, PICTURES = {};
   try { T = JSON.parse(document.getElementById("i18n").textContent); } catch (e) {}
+  try { PICTURES = JSON.parse(document.getElementById("pictures").textContent); } catch (e) {}
   function tr(key, vars) {
     var s = T["js_app_" + key] || key;
     Object.keys(vars || {}).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
@@ -24,15 +25,15 @@
   var suggested = { name: "", expiry: null };
   var summary = $("summary"), DEFAULT_TITLE = summary.textContent;
   var summarySub = $("summary-sub"), firstName = null;
-  var statsRow = $("stats"), statsPanel = $("stats-panel");
+  var statsRow = $("stats"), shelves = $("shelves"), filterEmpty = $("filter-empty");
+  var card = $("card"), cardBody = $("card-body"), cardNotice = $("card-notice");
   var usedBlock = $("used-block"), usedToggle = $("used-toggle"), usedList = $("used-list"), usedCount = $("used-count");
-  var openStat = null, lastStats = null;
+  var filter = "total", data = null;
   var headAdd = $("head-add");
   headAdd.addEventListener("click", function () {
     $("add-name").scrollIntoView({ block: "center" });
     $("add-name").focus();
   });
-  $("empty-photo").addEventListener("click", function () { photoInputs[0].click(); });
 
   // Подписи полей берём из разметки, чтобы не дублировать тексты.
   var LABEL_NAME = $("add-name").parentNode.firstElementChild.textContent;
@@ -41,9 +42,17 @@
   reviewYes.textContent = tr("scan_yes");
   reviewNo.textContent = tr("scan_no");
 
+  // Сообщение внизу экрана. Открытая карточка закрывает его собой, поэтому ошибка пишется и в неё.
+  var sayTimer;
   function say(text, isError) {
+    clearTimeout(sayTimer);
     notice.textContent = text || "";
     notice.classList.toggle("is-error", !!isError);
+    cardNotice.textContent = isError ? text : "";
+  }
+  function sayBriefly(text) {
+    say(text);
+    sayTimer = setTimeout(function () { say(""); }, 5000);
   }
 
   // Запрос. Сетевая ошибка и 401 показываются здесь же; такие исключения помечены handled.
@@ -84,8 +93,13 @@
     return Date.UTC(p[0], p[1] - 1, p[2] + 1) - 5 * 3600 * 1000;
   }
 
+  // Надпись на ценнике полки: «11 ч», «5 дн»
+  function shortTime(hours, days) {
+    return hours < 48 ? tr("tag_hours", { n: hours }) : tr("tag_days", { n: days });
+  }
+
   function describe(iso) {
-    if (!iso) return { level: "none", text: tr("no_date") };
+    if (!iso) return { level: "none", text: tr("no_date"), tag: "" };
     var HOUR = 3600 * 1000;
     var diff = deadlineMs(iso) - Date.now();
     if (diff <= 0) {
@@ -93,6 +107,7 @@
       return {
         level: "expired",
         text: ago < 48 ? tr("expired_hours", { n: ago }) : tr("expired_days", { n: Math.floor(ago / 24) }),
+        tag: "\u2212" + shortTime(ago, Math.floor(ago / 24)),
       };
     }
     var hours = Math.max(1, Math.ceil(diff / HOUR));
@@ -100,6 +115,7 @@
     return {
       level: level,
       text: hours < 48 ? tr("left_hours", { n: hours }) : tr("left_days", { n: Math.ceil(hours / 24) }),
+      tag: shortTime(hours, Math.ceil(hours / 24)),
     };
   }
 
@@ -129,9 +145,19 @@
     return l;
   }
 
+  // Моделька продукта. Ширина в пикселях рендера: по ней app.css считает размер на полке.
+  function picture(p, cls) {
+    var img = el("img", cls);
+    img.alt = "";
+    img.addEventListener("load", function () { img.style.setProperty("--w", img.naturalWidth); });
+    img.src = PICTURES[p.model] || PICTURES.box;
+    return img;
+  }
+
   function renderItem(p) {
     var d = describe(p.expiry_date);
-    var li = el("li", "app-item app-item--" + d.level);
+    var li = el("li", "app-item");
+    li.appendChild(picture(p, "app-item__pic"));
 
     var body = el("div", "app-item__main");
     body.appendChild(el("p", "app-item__name", p.name));
@@ -149,7 +175,8 @@
 
   // Использованный продукт: строка в нижнем блоке с кнопками «Вернуть» и «Удалить».
   function renderUsedItem(p) {
-    var li = el("li", "app-item app-item--used");
+    var li = el("li", "app-item");
+    li.appendChild(picture(p, "app-item__pic"));
     var body = el("div", "app-item__main");
     body.appendChild(el("p", "app-item__name", p.name));
     var day = usedDay(p.used_at);
@@ -186,7 +213,7 @@
   }
 
   function startEdit(li, p) {
-    li.textContent = "";
+    while (li.children.length > 1) li.lastChild.remove(); // картинка остаётся
     var name = el("input");
     name.type = "text"; name.maxLength = 100; name.value = p.name;
     var date = el("input");
@@ -196,7 +223,7 @@
     box.appendChild(field(LABEL_NAME, name, true));
     box.appendChild(field(LABEL_DATE, date, false));
     var actions = el("div", "app-item__edit-actions");
-    var cancel = button(tr("cancel"), "btn btn--ghost btn--small", function () { load(); });
+    var cancel = button(tr("cancel"), "btn btn--ghost btn--small", function () { paint(); });
     var save = button(tr("save"), "btn btn--primary btn--small", function () {
       var value = name.value.trim();
       if (!value) { say(tr("name_required"), true); name.focus(); return; }
@@ -243,86 +270,155 @@
     var allItems = items;
     var usedItems = items.filter(function (p) { return !!p.used_at; });
     items = items.filter(function (p) { return !p.used_at; });
-    list.textContent = "";
-    var order = ["expired", "urgent", "soon", "ok", "none"];
-    var names = { expired: "g_expired", urgent: "g_today", soon: "g_soon", ok: "g_later", none: "g_none" };
-    var groups = {};
-    order.forEach(function (k) { groups[k] = []; });
+    var groups = { expired: [], urgent: [], soon: [], ok: [], none: [] };
     items.forEach(function (p) { groups[describe(p.expiry_date).level].push(p); });
-    order.forEach(function (k) {
-      if (!groups[k].length) return;
-      var sec = el("section", "app-group app-group--" + k);
-      var h = el("h3", "app-group__title", tr(names[k]));
-      h.appendChild(el("span", "app-group__count", String(groups[k].length)));
+    var first = !data;
+    data = { all: allItems, active: items, used: usedItems, groups: groups };
+    await paint(first);
+  }
+
+  // Перерисовка. Где браузер умеет, модельки сами переезжают на новые места, приходят и уходят.
+  function paint(still) {
+    if (still || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      render();
+      return Promise.resolve();
+    }
+    return document.startViewTransition(render).updateCallbackDone;
+  }
+
+  var ORDER = ["expired", "urgent", "soon", "ok", "none"];
+  var NAMES = { expired: "g_expired", urgent: "g_today", soon: "g_soon", ok: "g_later", none: "g_none" };
+  var FILTERS = { total: ORDER, soon: ["urgent", "soon"], expired: ["expired"], used: [] };
+
+  function render() {
+    var g = data.groups, shown = FILTERS[filter];
+    var openId = card.open ? card.dataset.id : null;
+    if (card.open) card.close();
+
+    list.textContent = "";
+    shown.forEach(function (k) {
+      if (!g[k].length) return;
+      var sec = el("section", "app-group");
+      var h = el("h3", "app-group__title", tr(NAMES[k]));
+      h.appendChild(el("span", "app-group__count", String(g[k].length)));
       sec.appendChild(h);
       var ul = el("ul", "app-list");
-      groups[k].forEach(function (p) { ul.appendChild(renderItem(p)); });
+      g[k].forEach(function (p) { ul.appendChild(renderItem(p)); });
       sec.appendChild(ul);
       list.appendChild(sec);
     });
-    empty.hidden = allItems.length > 0;
-    var text = summaryText(groups, items.length);
+    empty.hidden = data.all.length > 0;
+    var visible = filter === "used" ? data.used.length : list.children.length;
+    filterEmpty.hidden = !data.all.length || visible > 0;
+
+    var text = summaryText(g, data.active.length);
     if (firstName) {
       summary.textContent = tr("hello", { name: firstName });
-      summarySub.textContent = items.length ? text : "";
-      summarySub.hidden = !items.length;
+      summarySub.textContent = data.active.length ? text : "";
+      summarySub.hidden = !data.active.length;
     } else {
       summary.textContent = text;
       summarySub.hidden = true;
     }
 
     usedList.textContent = "";
-    usedItems.forEach(function (p) { usedList.appendChild(renderUsedItem(p)); });
-    usedCount.textContent = String(usedItems.length);
-    usedBlock.hidden = !usedItems.length;
+    data.used.forEach(function (p) { usedList.appendChild(renderUsedItem(p)); });
+    usedCount.textContent = String(data.used.length);
+    usedBlock.hidden = !data.used.length || (filter !== "total" && filter !== "used");
 
-    lastStats = {
-      total: allItems,
-      soon: groups.urgent.concat(groups.soon),
-      expired: groups.expired,
-      used: usedItems,
-    };
     renderStats();
+    renderShelves(shown);
+    if (openId) {
+      var again = shelves.querySelector('[data-id="' + openId + '"]');
+      if (again) again.focus();
+    }
   }
 
-  // Карточки-счётчики. Список названий раскрывается под рядом; открыта может быть одна карточка.
+  // Холодильник: полки по срочности, на каждой шесть мест. Свободную нижнюю полку занимает «Позже».
+  var PLACES = 6;
+  function renderShelves(shown) {
+    var g = data.groups;
+    var spill = !g.none.length;
+    var rows = [
+      { name: "g_expired", items: g.expired, all: "expired" },
+      { name: "g_soon", items: g.urgent.concat(g.soon), all: "soon" },
+      { name: "g_later", items: spill ? g.ok.slice(0, PLACES) : g.ok, all: "total" },
+      { name: spill ? "" : "g_none", items: spill ? g.ok.slice(PLACES) : g.none, all: "total" },
+    ];
+    shelves.textContent = "";
+    rows.forEach(function (row) {
+      var shelf = el("div", "shelf");
+      if (row.name) shelf.appendChild(el("p", "shelf__name", tr(row.name)));
+      var ul = el("ul", "shelf__row");
+      var extra = row.items.length > PLACES ? row.items.length - PLACES + 1 : 0;
+      row.items.slice(0, extra ? PLACES - 1 : PLACES).forEach(function (p) {
+        ul.appendChild(renderFood(p, shown));
+      });
+      if (extra) {
+        var li = el("li", "food");
+        var more = button("+" + extra, "food__more", function () { applyFilter(row.all); $("contents").scrollIntoView(); });
+        more.setAttribute("aria-label", tr("more", { n: extra }));
+        li.appendChild(more);
+        ul.appendChild(li);
+      }
+      shelf.appendChild(ul);
+      shelves.appendChild(shelf);
+    });
+  }
+
+  function renderFood(p, shown) {
+    var d = describe(p.expiry_date);
+    var li = el("li", "food" + (shown.indexOf(d.level) < 0 ? " is-dim" : ""));
+    li.style.viewTransitionName = "food-" + p.id;
+    var b = button(null, "food__btn", function () { openCard(p); });
+    b.dataset.id = p.id;
+    b.setAttribute("aria-label", p.name + ", " + d.text);
+    b.appendChild(picture(p, "food__pic"));
+    if (d.tag) b.appendChild(el("span", "food__tag app-pill--" + d.level, d.tag));
+    b.appendChild(el("span", "food__name", p.name));
+    li.appendChild(b);
+    return li;
+  }
+
+  // Карточка продукта: та же строка списка, только крупно
+  function openCard(p) {
+    cardBody.textContent = "";
+    cardBody.appendChild(renderItem(p));
+    cardNotice.textContent = "";
+    card.dataset.id = p.id;
+    card.setAttribute("aria-label", p.name);
+    card.showModal();
+  }
+  card.addEventListener("click", function (e) { if (e.target === card) card.close(); });
+
+  function applyFilter(key) {
+    filter = key;
+    if (key === "used") toggleUsed(true);
+    paint();
+  }
+
+  // Плитки с числами: они же фильтры списка и холодильника
   function renderStats() {
-    var defs = [["total", "st_total"], ["soon", "st_soon"], ["expired", "st_expired"], ["used", "st_used"]];
+    var g = data.groups;
+    var defs = [["total", data.active], ["soon", g.urgent.concat(g.soon)], ["expired", g.expired], ["used", data.used]];
+    var focused = statsRow.contains(document.activeElement) ? document.activeElement.dataset.key : null;
     statsRow.textContent = "";
     defs.forEach(function (d) {
-      var key = d[0];
-      var b = el("button", "app-stat app-stat--" + key + (openStat === key ? " is-open" : ""));
-      b.type = "button";
-      b.setAttribute("aria-expanded", openStat === key ? "true" : "false");
-      b.setAttribute("aria-controls", "stats-panel");
-      b.appendChild(el("span", "app-stat__num", String(lastStats[key].length)));
-      b.appendChild(el("span", "app-stat__label", tr(d[1])));
-      b.addEventListener("click", function () {
-        openStat = openStat === key ? null : key;
-        renderStats();
-        var again = statsRow.querySelector(".app-stat--" + key);
-        if (again) again.focus();
-      });
+      var b = button(null, "app-stat app-stat--" + d[0], function () { applyFilter(d[0]); });
+      b.dataset.key = d[0];
+      b.setAttribute("aria-pressed", filter === d[0] ? "true" : "false");
+      b.appendChild(el("span", "app-stat__num", String(d[1].length)));
+      b.appendChild(el("span", "app-stat__label", tr("st_" + d[0])));
       statsRow.appendChild(b);
+      if (focused === d[0]) b.focus();
     });
-    statsPanel.textContent = "";
-    if (!openStat) { statsPanel.hidden = true; return; }
-    var names = lastStats[openStat];
-    if (!names.length) {
-      statsPanel.appendChild(el("p", "app-hint", tr("st_empty")));
-    } else {
-      var ul = el("ul", "app-stats__names");
-      names.forEach(function (p) { ul.appendChild(el("li", null, p.name)); });
-      statsPanel.appendChild(ul);
-    }
-    statsPanel.hidden = false;
   }
 
-  usedToggle.addEventListener("click", function () {
-    var open = usedToggle.getAttribute("aria-expanded") === "true";
-    usedToggle.setAttribute("aria-expanded", open ? "false" : "true");
-    usedList.hidden = open;
-  });
+  function toggleUsed(open) {
+    usedToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    usedList.hidden = !open;
+  }
+  usedToggle.addEventListener("click", function () { toggleUsed(usedList.hidden); });
 
   function summaryText(g, total) {
     var soon = g.urgent.length + g.soon.length;
@@ -343,7 +439,7 @@
         body: JSON.stringify({ name: name, expiry_date: $("add-date").value || null, expiry_source: "manual" }),
       });
       if (!r.ok) { say(tr("error", { code: r.status }), true); return; }
-      say(tr("saved", { name: name }));
+      sayBriefly(tr("saved", { name: name }));
       addForm.reset();
       await load();
     });
@@ -392,12 +488,12 @@
       var r = await api("/products/scan", { method: "POST", body: form });
       if (r.status === 413) { say(tr("too_big"), true); return; }
       if (!r.ok) { say(tr("error", { code: r.status }), true); return; }
-      var data = await r.json();
-      suggested = { name: data.product_name || "", expiry: data.expiry_date };
+      var scan = await r.json();
+      suggested = { name: scan.product_name || "", expiry: scan.expiry_date };
       reviewName.value = suggested.name;
       reviewDate.value = suggested.expiry || "";
       reviewWarn.textContent = tr("scan_expired");
-      reviewWarn.hidden = !data.expired;
+      reviewWarn.hidden = !scan.expired;
       reviewHint.textContent = suggested.name ? tr("scan_ok") : tr("scan_noname");
       review.hidden = false;
       say("");
@@ -422,7 +518,7 @@
       });
       if (!r.ok) { say(tr("error", { code: r.status }), true); return; }
       resetReview();
-      say(tr("saved", { name: name }));
+      sayBriefly(tr("saved", { name: name }));
       await load();
     });
   });
@@ -447,9 +543,9 @@
   async function botStarted() {
     var r = await api("/auth/me");
     if (!r.ok) return true;
-    var data = await r.json();
-    firstName = typeof data.first_name === "string" && data.first_name.trim() ? data.first_name.trim() : null;
-    return data.bot_started !== false;
+    var me = await r.json();
+    firstName = typeof me.first_name === "string" && me.first_name.trim() ? me.first_name.trim() : null;
+    return me.bot_started !== false;
   }
 
   function showApp() {

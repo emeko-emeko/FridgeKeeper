@@ -3,26 +3,29 @@
 {% block title %}{{ t.app_page_title }}{% endblock %}
 
 {% block content %}
-<main class="app">
-  <div class="container app__inner">
-    <div class="band band--hero">
-    <header class="app__head">
-      <div class="app__head-text">
-        <h1 class="app__title" id="summary">{{ t.app_title }}</h1>
-        <p class="app__sub" id="summary-sub" hidden></p>
-      </div>
-      <div class="app__head-actions">
-        <a class="btn btn--ghost btn--small" href="/cabinet">{{ t.app_cabinet }}</a>
-        <button class="btn btn--ghost btn--small" id="head-add" type="button" hidden>{{ t.app_add }}</button>
-        <a class="btn btn--link btn--small" id="head-bot" href="{{ bot_url }}" target="_blank" rel="noopener">{{ t.app_bot }}</a>
-        <button class="btn btn--link btn--small" id="logout" type="button">{{ t.app_logout }}</button>
-      </div>
-    </header>
-
-    <p id="notice" class="app__notice" role="status" aria-live="polite"></p>
+<main class="app kitchen">
+  <header class="kitchen__head">
+    <div class="app__head-text">
+      <h1 class="app__title" id="summary">{{ t.app_title }}</h1>
+      <p class="app__sub" id="summary-sub" hidden></p>
     </div>
+    <div class="app__head-actions">
+      <button class="btn btn--primary" id="head-add" type="button" hidden>{{ t.app_add }}</button>
+      <a class="btn btn--ghost" href="/cabinet">{{ t.app_cabinet }}</a>
+      <a class="btn btn--link" id="head-bot" href="{{ bot_url }}" target="_blank" rel="noopener">{{ t.app_bot }}</a>
+      <button class="btn btn--link" id="logout" type="button">{{ t.app_logout }}</button>
+    </div>
+  </header>
 
-    <section id="gate" class="app-gate band band--orange" aria-labelledby="gate-title" hidden>
+  <section class="kitchen__side" aria-label="{{ t.app_fridge_label }}">
+    <div class="cooler">
+      <img class="cooler__img" src="{{ asset('img/products/fridge.webp') }}" width="1440" height="2120" alt="">
+      <div id="shelves"></div>
+    </div>
+  </section>
+
+  <div class="kitchen__body">
+    <section id="gate" class="app-gate" aria-labelledby="gate-title" hidden>
       <h2 id="gate-title" class="app-card__title">{{ t.app_gate_title }}</h2>
       <p class="app-gate__text">{{ t.app_gate_text }}</p>
       <div class="app-actions">
@@ -32,12 +35,9 @@
     </section>
 
     <div id="main" hidden>
-      <section class="app-stats" aria-label="{{ t.app_stats_label }}">
-        <div id="stats" class="app-stats__row"></div>
-        <div id="stats-panel" class="app-stats__panel" hidden></div>
-      </section>
+      <div id="stats" class="app-stats" role="group" aria-label="{{ t.app_stats_label }}"></div>
 
-      <section class="app-card band band--orange" aria-labelledby="add-title">
+      <section class="app-add" aria-labelledby="add-title">
         <h2 id="add-title" class="app-card__title">{{ t.app_add_title }}</h2>
         <form id="add-form" class="app-form" autocomplete="off">
           <label class="app-field app-field--grow">
@@ -46,21 +46,19 @@
           </label>
           <label class="app-field">
             <span>{{ t.app_date }}</span>
-            <input id="add-date" type="date">
+            <input id="add-date" type="date" aria-describedby="add-date-hint">
           </label>
           <button class="btn btn--primary" id="add-submit" type="submit">{{ t.app_add }}</button>
         </form>
-        <p class="app-hint">{{ t.app_date_hint }}</p>
+        <p class="app-hint" id="add-date-hint">{{ t.app_date_hint }}</p>
 
+        <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
+        <input id="photo-file" type="file" accept="image/*" hidden>
         <div class="app-photo">
-          <input id="photo-camera" type="file" accept="image/*" capture="environment" hidden>
-          <input id="photo-file" type="file" accept="image/*" hidden>
-          <div class="app-photo__row">
-            <button class="btn btn--ghost" id="photo-camera-btn" type="button">{{ t.app_photo_camera }}</button>
-            <button class="btn btn--ghost" id="photo-file-btn" type="button">{{ t.app_photo_file }}</button>
-          </div>
-          <p class="app-hint">{{ t.app_photo_note }}</p>
+          <button class="btn btn--ghost" id="photo-camera-btn" type="button">{{ t.app_photo_camera }}</button>
+          <button class="btn btn--ghost" id="photo-file-btn" type="button">{{ t.app_photo_file }}</button>
         </div>
+        <p class="app-hint">{{ t.app_photo_note }}</p>
 
         <form id="review" class="app-review" hidden>
           <p id="review-hint" class="app-hint"></p>
@@ -82,33 +80,38 @@
         </form>
       </section>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title" class="app-card__title app-list-title">{{ t.app_list_title }}</h2>
-        <p class="app-hint app-lead">{{ t.app_lead }}</p>
+      <section class="app-contents" id="contents" aria-labelledby="list-title">
+        <h2 id="list-title" class="app-card__title">{{ t.app_list_title }}</h2>
+        <p class="app-hint">{{ t.app_lead }}</p>
         <div id="empty" class="app-empty" hidden>
           <p class="app-empty__title">{{ t.app_empty_title }}</p>
           <p class="app-empty__text">{{ t.app_empty_text }}</p>
-          <div class="app-actions">
-            <button class="btn btn--ghost" id="empty-photo" type="button">{{ t.app_photo_camera }}</button>
-            <a class="btn btn--ghost" href="{{ bot_url }}" target="_blank" rel="noopener">{{ t.app_bot }}</a>
-          </div>
         </div>
+        <p id="filter-empty" class="app-empty" hidden>{{ t.js_app_st_empty }}</p>
         <div id="list" class="app-groups"></div>
-      </section>
 
-      <section id="used-block" class="app-used" hidden>
-        <h2 class="app-used__head">
-          <button class="app-used__toggle" id="used-toggle" type="button" aria-expanded="false" aria-controls="used-list">
-            <span>{{ t.app_used_title }}</span>
-            <span class="app-group__count" id="used-count"></span>
-            <svg class="app-used__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-        </h2>
-        <ul id="used-list" class="app-list" hidden></ul>
+        <section id="used-block" class="app-used" hidden>
+          <h3 class="app-used__head">
+            <button class="app-used__toggle" id="used-toggle" type="button" aria-expanded="false" aria-controls="used-list">
+              <span>{{ t.app_used_title }}</span>
+              <span class="app-group__count" id="used-count"></span>
+            </button>
+          </h3>
+          <ul id="used-list" class="app-list" hidden></ul>
+        </section>
       </section>
     </div>
   </div>
+
+  <p id="notice" class="toast" role="status" aria-live="polite"></p>
+
+  <dialog id="card" class="food-card">
+    <ul id="card-body" class="app-list"></ul>
+    <p id="card-notice" class="app-warn" role="status"></p>
+    <form method="dialog"><button class="btn btn--link" type="submit">{{ t.app_close }}</button></form>
+  </dialog>
 </main>
+<script id="pictures" type="application/json">{ {%- for m in models %}{{ m|tojson }}: {{ asset('img/products/' ~ m ~ '.webp')|tojson }}{{ "" if loop.last else ", " }}{% endfor -%} }</script>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 <script src="{{ asset('js/app.js') }}" defer></script>
 {% endblock %}

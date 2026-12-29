@@ -25,6 +25,7 @@ from core.i18n import (
     get_texts,
     normalize_lang,
 )
+from core.product_models import DEFAULT_MODEL, MODEL_WORDS
 
 BASE_DIR = Path(__file__).resolve().parent
 LANG_COOKIE = "lang"
@@ -128,7 +129,7 @@ async def web_app(request: Request):
     if read_session_token(request.cookies.get(SESSION_COOKIE)) is None:
         return RedirectResponse(url="/login", status_code=303)
     lang, save_lang = resolve_lang(request)
-    return render(request, "app.html", lang, save_lang)
+    return render(request, "app.html", lang, save_lang, {"models": [*MODEL_WORDS, DEFAULT_MODEL]})
 
 
 @app.get("/cabinet", response_class=HTMLResponse)

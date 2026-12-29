@@ -54,6 +54,13 @@ def test_create_then_list(client):
     assert [(i["name"], i["expiry_date"]) for i in items] == [("Кефир", "2027-05-12")]
 
 
+def test_list_gives_a_picture_model_for_every_product(client):
+    for name in ("Томатный сок", "Нечто"):
+        client.post("/products", json={"name": name})
+
+    assert {i["name"]: i["model"] for i in client.get("/products").json()} == {"Томатный сок": "juice", "Нечто": "box"}
+
+
 def test_create_without_date_defaults_to_manual(client):
     created = client.post("/products", json={"name": "Соль"})
     assert created.status_code == 201
